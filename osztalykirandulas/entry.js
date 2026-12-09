@@ -7,8 +7,12 @@
   const medium = params.get('utm_medium');
   const campaign = params.get('utm_campaign');
   // Only known campaign constants are eligible for attribution.
-  const utm = source === 'mullers' && medium === 'email' && campaign === 'osztalykirandulas_2027'
-    ? { source, medium, campaign } : {};
+  const utm = {};
+  if (medium === 'email' && ((source === 'mullers' && campaign === 'osztalykirandulas_2027') ||
+      (source === 'iskolai_kampany' && campaign === null))) {
+    Object.assign(utm, { source, medium });
+    if (campaign) utm.campaign = campaign;
+  }
   const content = params.get('utm_content');
   if (utm.source && /^v[1-9]\d*_(offer|program)$/.test(content)) utm.content = content;
   const id = params.get('utm_id');
@@ -16,4 +20,11 @@
   const entry = { campaignId, invitation: fragment.get('i'), verification: fragment.get('v'), parent: fragment.get('p'), utm };
   window.consumeSchoolEntry = () => { delete window.consumeSchoolEntry; return entry; };
   if (sensitive || location.search) history.replaceState(null, '', location.pathname + (sensitive ? '' : location.hash));
+  // A second invitation or parent pack in the same Safari tab must replace all handlers.
+  window.addEventListener('hashchange', () => {
+    if (/^#(?:p|v|i)=/.test(location.hash)) {
+      document.documentElement.inert = true;
+      location.reload();
+    }
+  });
 })();

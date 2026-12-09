@@ -10,17 +10,17 @@ const horizon = addDays(today, 400);
 const bands = { free: 'Van hely', tight: 'Szűkös', full: 'Telt' };
 const photos = { M1: 'm1-udvar', M2: 'm2-haz', M3: 'm3-terasz' };
 const cohort = { pupils: 'Diákok', 'pupils-1': 'Fiúk', 'pupils-2': 'Lányok', teachers: 'Tanárok', 'teachers-1': 'Tanár urak', 'teachers-2': 'Tanárnők' };
-let version = 0, expireTimer, expires = 0, selected, active = false;
-function attribution() {
+let version = 0, expireTimer, expires = 0, selected;
+function attribution(campaign = entry) {
   let analyticsConsent = false;
   try { analyticsConsent = localStorage.getItem('mullers_cookie_consent_v1') === 'accepted'; } catch { /* Optional. */ }
-  const utm = { ...entry.utm, analyticsConsent };
-  if (analyticsConsent && entry.campaignId) utm.id = entry.campaignId;
+  const utm = { ...campaign.utm, analyticsConsent };
+  if (analyticsConsent && campaign.campaignId) utm.id = campaign.campaignId;
   const ga = analyticsConsent && document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d{1,20}\.\d{1,20})(?:;|$)/);
   if (ga) utm.gaClientId = ga[1];
   return utm;
 }
-const teacher = teacherFlow({ invitation, entry: { attribution }, restoreSearch: input => {
+const teacher = teacherFlow({ invitation, entry: { attribution, campaign: { utm: entry.utm, campaignId: entry.campaignId } }, restoreSearch: input => {
   f.pupils.value = input.pupils; f.teachers.value = input.teachers;
   f.girls.value = input.split?.pupils?.[1] ?? ''; f.women.value = input.split?.teachers?.[1] ?? '';
   if (input.meals) {
@@ -114,12 +114,14 @@ function card(item, availability, input, quote, lower, id) {
     if (input.pupils > 4) price.append(el('small', (input.pupils - 4) + ' diákkal: ' + (lower ? ft(lower.perPupilHuf) + '/diák' : 'egyedi ajánlat')));
     body.append(price);
   } else { body.append(el('p', 'Ehhez a csoporthoz egyedi árat adunk.')); }
-  if (availability.fits && quote) body.append(action('Szobabeosztás és program', () => detail(item, input, quote, id), 'btn'));
+  const early = Date.parse(input.from) < Date.now() + 72 * 3600000;
+  if (availability.fits && early) body.append(el('p', 'A közeli érkezés miatt személyesen egyeztetjük a foglalást.'));
+  if (availability.fits && quote && !early) body.append(action('Szobabeosztás és program', () => detail(item, input, quote, id), 'btn'));
   if (!availability.fits) {
     body.append(el('p', availability.alternatives.length ? 'Közeli időpontok az egész osztálynak' : 'Próbáljon másik házat vagy időpontot.'));
     for (const alt of availability.alternatives) body.append(action(range(alt.from, alt.to), () => { setDates(alt.from, alt.to); search(); }));
   }
-  if (!quote || !availability.fits) { const link = el('a', 'Ajánlatot kérek', 'link'); link.href = '#tervezo'; body.append(link); }
+  if (!quote || !availability.fits || early) { const link = el('a', 'Ajánlatot kérek', 'link'); link.href = '#tervezo'; body.append(link); }
   return node;
 }
 async function search() {
@@ -162,7 +164,7 @@ function syncFallback() {
   const inSeason = (q.from >= '2027-04-01' && q.to <= '2027-07-01') || (q.from >= '2027-09-01' && q.to <= '2027-11-01');
   calc.elements.month.value = inSeason ? months[q.from.slice(5, 7)] || 'mas' : 'mas';
   calc.dataset.requestedNights = String(nights);
-  calc.elements.nights.value = String(nights);
+  for (const radio of calc.querySelectorAll('input[name=nights]')) radio.checked = radio.value === String(nights);
   const selectedMeals = meals();
   calc.elements.age.value = selectedMeals.age; calc.elements.breakfast.value = selectedMeals.breakfast;
   for (const key of ['lunch','dinner','pizza']) calc.elements[key].checked = selectedMeals[key];
@@ -181,12 +183,7 @@ frm.addEventListener('input', () => { invalidate(); dateBounds(); });
 document.addEventListener('visibilitychange', checkFresh);
 window.addEventListener('pageshow', checkFresh);
 window.addEventListener('offline', () => invalidate('A kapcsolat megszakadt. Az árkalkulátor továbbra is használható.'));
-window.addEventListener('hashchange', () => {
-  if (!active || !location.hash.startsWith('#v=')) return;
-  const link = location.hash.slice(3); history.replaceState(null, '', location.pathname); teacher.restore(link);
-});
 if (mode === 'live' || mode === 'fixture') {
-  active = true;
   document.body.classList.add('live');
   $('idopont').hidden = false; dateBounds();
   for (const link of document.querySelectorAll('.top .pill,.hero-cta .btn')) {

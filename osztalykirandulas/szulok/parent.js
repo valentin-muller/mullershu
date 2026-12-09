@@ -2,6 +2,7 @@ import { $, api, date, deadline, el, ft, stash } from '../trip-api.js';
 import { mode } from '../trip-config.js';
 
 const entry = window.consumeSchoolEntry();
+if (entry.parent !== null) stash('parent', null);
 const token = entry.parent ?? stash('parent');
 const message = text => { $('message').textContent = text; };
 const count = r => { $('count').textContent = r.responseCount + ' / ' + r.pupils + ' család jelezte vissza, hogy elolvasta a tájékoztatót.'; };

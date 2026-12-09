@@ -3,7 +3,7 @@ import { $, api, action, ft, stash } from './trip-api.js';
 export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSearch }) {
   const box = $('checkout'), form = $('teacher');
   let school, challenge, quote, trip, binding, stage, sending = false, lookup = 0, timer;
-  let submittedHold;
+  let submittedHold, verificationRequest, campaign = entry.campaign;
   const status = text => { $('checkout-status').textContent = text; };
   const schoolLabel = s => s.name + ' · ' + s.address + ' · OM ' + s.omId;
   function selectSchool(value) {
@@ -49,7 +49,7 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
   setInterval(() => { if (stage === 'code' && box.open) updateResend(); }, 1000);
   function remember() {
     if (!challenge) return;
-    stash('verification', { challenge, school, quote, trip, summary: $('summary').textContent,
+    stash('verification', { challenge, school, quote, trip, campaign, summary: $('summary').textContent,
       name: $('teacher-name').value, email: email(), returning: $('returning').checked });
   }
   function show() { if (!box.open) box.showModal(); }
@@ -57,7 +57,7 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
     if (resumeHold()) return;
     form.reset(); lookup++; clearTimeout(timer);
     $('choices').replaceChildren(); $('official').textContent = ''; status('');
-    school = null; challenge = null; submittedHold = null; binding = null; quote = selectedQuote; trip = input;
+    school = null; challenge = null; verificationRequest = null; campaign = entry.campaign; submittedHold = null; binding = null; quote = selectedQuote; trip = input;
     stash('verification', null);
     $('summary').textContent = summary;
     if (invitation.school) {
@@ -80,7 +80,7 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
       $('invite-note').textContent = 'Az ellenőrzőkódot az eredeti lapon adhatja meg: ' + match[2] + '.';
       return false;
     }
-    ({ challenge, quote, trip, school } = saved);
+    ({ challenge, quote, trip, school, campaign = entry.campaign } = saved);
     restoreSearch(trip);
     selectSchool(school);
     $('summary').textContent = saved.summary; $('teacher-name').value = saved.name; $('email').value = saved.email;
@@ -114,8 +114,11 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
     }
     if (validBinding()) { await ready(); return; }
     // A changed invitation identity needs a standard quote and a new inbox proof.
-    quote = await api('quote', { body: { ...trip, schoolOmId: school.omId, returning: false } });
-    const data = await api('verify', { body: { schoolOmId: school.omId, teacherEmail: email(), quoteId: quote.quoteId, signature: quote.signature } });
+    if (!verificationRequest || verificationRequest.schoolOmId !== school.omId || verificationRequest.teacherEmail !== email() || Date.parse(quote.validUntil) <= Date.now()) {
+      quote = await api('quote', { body: { ...trip, schoolOmId: school.omId, returning: false } });
+      verificationRequest = { schoolOmId: school.omId, teacherEmail: email(), quoteId: quote.quoteId, signature: quote.signature };
+    }
+    const data = await api('verify', { body: verificationRequest });
     challenge = { verificationId: data.verificationId, resendAt: Date.now() + 60000, resent: false };
     remember(); setStage('code'); updateResend();
     status('A hatjegyű kódot a megadott e-mail-címre küldjük. A kód legfeljebb 10 percig használható.');
@@ -148,7 +151,7 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
         if (!validBinding() || !$('agree').checked) return;
         // A transport failure may follow a commit. Retry the identical signed request.
         submittedHold ??= { quoteId: quote.quoteId, signature: quote.signature, schoolOmId: school.omId,
-          teacherName: $('teacher-name').value.trim(), teacherEmail: email(), consent: true, utm: entry.attribution() };
+          teacherName: $('teacher-name').value.trim(), teacherEmail: email(), consent: true, utm: entry.attribution(campaign) };
         stash('pendingHold', { submittedHold, binding, trip, school, quote, summary: $('summary').textContent, until: Date.now() + 3600000 });
         const receipt = await api('hold', { body: submittedHold, proof: binding.proof });
         if (receipt.status !== 'OPTION' || !receipt.holdId || !Number.isFinite(Date.parse(receipt.expiresAt))) throw Error('receipt');
