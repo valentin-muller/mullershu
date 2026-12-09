@@ -26,3 +26,7 @@ test('the App catalogue invitation retains its known source and opaque campaign 
   assert.deepEqual(entry.utm,{source:'iskolai_kampany',medium:'email'});
   assert.equal(entry.campaignId,'sc27_b01_19');
 });
+test('the public campaign can distinguish search and social channels without accepting free text', () => {
+  const [entry] = open('?utm_source=google&utm_medium=cpc&utm_campaign=osztalykirandulas_2027&utm_term=private', '');
+  assert.deepEqual(entry.utm,{source:'google',medium:'cpc',campaign:'osztalykirandulas_2027'});
+});

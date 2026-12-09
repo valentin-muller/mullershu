@@ -58,6 +58,11 @@ function handle(op,q,b,headers) {
   if (op === 'schools') return { schools: school.name.toLowerCase().includes(q.q.toLowerCase()) || q.q === omId ? [school] : [] };
   if (op === 'verify') {
     if (!quotes.has(b.quoteId) || b.signature !== signature || b.schoolOmId !== omId) error('invalid',400);
+    const previous = [...checks.values()].find(c => c.quoteId === b.quoteId);
+    if (previous) {
+      if (previous.schoolOmId !== b.schoolOmId || previous.teacherEmail !== b.teacherEmail) error('invalid',409);
+      return {verificationId:previous.verificationId};
+    }
     const verificationId = randomUUID(); checks.set(verificationId,{...b,verificationId});
     return {verificationId};
   }

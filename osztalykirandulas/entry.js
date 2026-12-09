@@ -13,6 +13,9 @@
     Object.assign(utm, { source, medium });
     if (campaign) utm.campaign = campaign;
   }
+  if (campaign === 'osztalykirandulas_2027' &&
+      ['google','facebook','instagram'].includes(source) &&
+      ['organic','social','cpc','paid_social','referral'].includes(medium)) Object.assign(utm, { source, medium, campaign });
   const content = params.get('utm_content');
   if (utm.source && /^v[1-9]\d*_(offer|program)$/.test(content)) utm.content = content;
   const id = params.get('utm_id');

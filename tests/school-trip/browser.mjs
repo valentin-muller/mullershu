@@ -30,8 +30,17 @@ async function check(engine, engineName) {
     await page.locator('#kir').fill('990001'); await page.locator('#choices button').click();
     await page.locator('#teacher-name').fill('Minta Tanár');
     await page.locator('#email').fill(engineName==='webkit'?'szintetikus.pelda@freemail.hu':'szintetikus.pelda@gmail.com');
+    const verificationRequests=[];
+    await page.route('**/school-trip/verify',async route=>{
+      verificationRequests.push(route.request().postDataJSON());
+      if (verificationRequests.length===1) { await route.fetch(); await route.abort(); }
+      else await route.continue();
+    });
     await page.locator('#returning').check(); await page.locator('#next').click();
+    await page.getByText(/A kérés most nem sikerült/).waitFor();
+    await page.locator('#next').click();
     await page.locator('#code').waitFor();
+    assert.deepEqual(verificationRequests[0],verificationRequests[1]);
     assert.equal(await page.locator('#resend').isDisabled(),true);
     const verificationId=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('schoolTrip.verification')).challenge.verificationId);
     await page.goto(origin+'/osztalykirandulas/#v='+verificationId+'.123456');
@@ -48,6 +57,10 @@ async function check(engine, engineName) {
     await page.locator('#feedback').click();await page.waitForFunction(()=>document.querySelector('#count').textContent.startsWith('1 /'));
     await page.reload();await page.getByText('Visszajelzés rögzítve').waitFor();
     assert.equal(await page.locator('#feedback').isDisabled(),true);
+    await page.goto(origin+'/osztalykirandulas/szulok/#p=broken');
+    await page.getByText(/A tájékoztató most nem nyitható/).waitFor();
+    await page.reload();await page.getByText(/A tájékoztató most nem nyitható/).waitFor();
+    assert.equal(await page.locator('#pack').isVisible(),false);
     await page.goto(origin+'/osztalykirandulas/');
     await search.locator('[name=from]').fill('2027-05-14');await search.locator('[name=to]').fill('2027-05-19');
     await page.route('**/school-trip/availability?**', r=>r.fulfill({json:{ generatedAt:'2020-01-01T00:00:00Z', buildings:[] }}));
