@@ -1,0 +1,43 @@
+/* The planner inherits the paper, lake blue and editorial type of direction A. */
+.trip-section {max-width:var(--max); margin:auto; padding:32px var(--gutter); scroll-margin-top:68px}
+.trip-heading p,.trip-sheet p,.trip-section>p {max-width:58ch; margin:12px 0}
+.trip-form,.trip-form fieldset,.trip-sheet section {display:grid; gap:14px}
+.trip-form {margin:18px 0}
+.trip-form fieldset {border:0; margin:0; padding:0; min-width:0}
+.trip-form legend {font-weight:750; padding:10px 0}
+.trip-form label {display:grid; gap:4px; font-weight:650; min-width:0}
+.trip-form input:not([type=checkbox]) {display:block; min-width:0; width:100%; min-height:48px; font-size:16px; padding:8px; border:1px solid #827d73; border-radius:8px; background:white}
+.trip-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.trip-form summary {padding:12px 0; cursor:pointer}
+.trip-form .tick {min-height:44px; display:flex; align-items:center; gap:10px}
+.tick input {width:20px; height:20px; flex:none}
+.trip-section button,.trip-sheet button,.pill {min-height:44px}
+.btn {background:var(--sun-ink)}
+#results,#receipt {scroll-margin-top:70px}
+#results {margin-top:24px}
+#cards {display:grid; gap:16px; margin:18px 0}
+.trip-card {background:var(--card); border:1px solid var(--rule); border-radius:var(--r); overflow:hidden; display:flex; flex-direction:column}
+.trip-card img {width:100%; aspect-ratio:16/9; object-fit:cover}
+.trip-card-body {display:grid; align-content:start; gap:12px; padding:18px}
+.trip-card h3 {font-size:26px}
+.trip-card ul,.trip-sheet ul,.parent-page ul {list-style:disc; padding-left:1.3em}
+.band {justify-self:start; background:#e2eee4; color:#215738; padding:3px 12px; border-radius:99px; font-weight:750}
+.band.tight {background:#fff0c1; color:#684514}.band.full {background:#efe3e1; color:#673d39}
+.trip-price {font-size:19px; font-weight:750}.trip-price small {display:block; font-size:14px; font-weight:500; color:var(--muted)}
+.trip-sheet {width:min(calc(100% - 24px),580px); margin:auto; max-height:88dvh; overflow:auto; overscroll-behavior:contain; padding:24px; border:1px solid var(--rule); border-radius:20px; color:var(--ink); background:var(--card)}
+.trip-sheet::backdrop {background:#142c35a8}.trip-sheet h2 {font-size:32px; padding-right:40px}
+.trip-sheet .x {float:right; width:44px; height:44px}
+.trip-sheet section {margin:16px 0; gap:6px}
+.trip-sheet .btn {width:100%}#choices button {display:block; width:100%; text-align:left; border:1px solid var(--rule); padding:10px; background:white}
+button:disabled {opacity:.65; cursor:default}
+body.live .dock {display:none}.trip-form .btn {justify-self:start}
+#search-status:not(:empty),#checkout-status:not(:empty),#official:not(:empty) {padding:10px 14px; border-left:3px solid var(--lake); background:#eaf1f2}
+.parent-page {max-width:660px; margin:auto; padding:32px var(--gutter)}
+.parent-page h1 {font-size:clamp(38px,9vw,62px)}.parent-page h2 {font-size:25px; margin-top:28px}.parent-page p {margin:14px 0}
+@media(min-width:800px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.trip-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:899px){.hero .ph-a,.hero .ph-b{display:none}.hero .ph-main{aspect-ratio:2.55}.hero{gap:16px;padding-bottom:0}.hero .lead{font-size:16px}.trip-section{padding-top:24px}}
+.trip-form select {min-height:44px; padding:6px; border:1px solid #827d73; border-radius:8px; background:white}
+.trip-fallback {display:inline-flex; align-items:center; min-height:44px; margin-top:10px; color:var(--lake-ink)}
+.house-body .btn {margin-top:16px}
+.sheet-fields select {width:100%; min-height:44px; padding:8px; border:1px solid #827d73; border-radius:8px; background:white}
+#hazak {scroll-margin-top:68px}

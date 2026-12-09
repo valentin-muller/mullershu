@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <script src="/osztalykirandulas/entry.js"></script>
+  <title>Osztálykirándulás 2027 Siófokon · Müller's Panzió</title>
+  <meta name="description" content="Osztálykirándulás Siófok belvárosában: saját fürdős szobák, tanároknak külön szoba, reggeli és pizza-workshop. Számolja ki az osztály árát 2027-re.">
+  <meta name="theme-color" content="#f7f2e8">
+  <link rel="icon" href="/assets/logo.ico">
+  <link rel="preload" as="image" href="/osztalykirandulas/img/siofok-fal-800.webp" imagesrcset="/osztalykirandulas/img/siofok-fal-800.webp 800w, /osztalykirandulas/img/siofok-fal-1200.webp 1200w" imagesizes="(min-width:900px) 52vw, 100vw">
+  <link rel="stylesheet" href="/osztalykirandulas/a.css?v=1">
+<link rel="stylesheet" href="/osztalykirandulas/trip.css">
+<link rel="stylesheet" href="/assets/consent.css">
+</head>
+<body>
+<a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Müller's Panzió, főoldal"><img src="/assets/blog/2027/logo-160.webp" alt="" width="40" height="40"><span>Müller's <small>Siófok</small></span></a>
+  <nav aria-label="Az oldal részei">
+    <a href="#arak">Árak</a><a href="#hazak">Házak</a><a href="#program">Program</a><a href="#gyik">Kérdések</a>
+  </nav>
+  <a class="pill" href="#tervezo">Árkalkulátor</a>
+</header>
+
+<main id="tartalom">
+
+<section class="hero" aria-labelledby="cim">
+  <div class="hero-text">
+    <p class="kicker">Osztálykirándulás 2027 · Siófok</p>
+    <h1 id="cim">Az osztály együtt, egy házban, <em>pár perc sétára a Balatontól.</em></h1>
+    <p class="lead">Családi panziónk három siófoki házában évek óta fogadunk osztálykirándulókat, több száz diák járt már nálunk. Saját fürdős szobák, reggeli nálunk, este pizza-workshop. A kirándulás árát itt, az oldalon azonnal kiszámolhatja.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#tervezo">Kiszámolom a kirándulás árát <span aria-hidden="true">→</span></a>
+      <span class="hero-price">Szállás <strong>3 999 Ft/fő/éj</strong> ártól <small>(3 éjszakánál, étkezés nélkül)</small></span>
+    </div>
+  </div>
+  <div class="hero-photos">
+    <figure class="ph ph-main">
+      <img src="/osztalykirandulas/img/siofok-fal-800.webp" srcset="/osztalykirandulas/img/siofok-fal-800.webp 800w, /osztalykirandulas/img/siofok-fal-1200.webp 1200w" sizes="(min-width:900px) 52vw, 100vw" alt="Színes Siófok-graffiti a Müller's 1 fedett udvarán, előtte grillsütő" width="800" height="600" fetchpriority="high">
+      <figcaption>A Müller's 1 udvara</figcaption>
+    </figure>
+    <figure class="ph ph-a"><img src="/osztalykirandulas/img/pizza-kemence-800.jpg" alt="Pizza kerül a kemencébe a pizza-workshopon" width="800" height="469" loading="lazy"></figure>
+    <figure class="ph ph-b"><img src="/osztalykirandulas/img/reggeli-800.jpg" alt="Megterített reggeliző asztal friss pékáruval" width="800" height="710" loading="lazy"></figure>
+  </div>
+</section>
+
+<section id="idopont" class="trip-section" aria-labelledby="trip-heading" hidden>
+  <div class="trip-heading"><h2 id="trip-heading">Mikor jönne az osztály?</h2>
+  <p>Válasszon időpontot. Megmutatjuk, melyik házban férnek el, és mennyi jut egy diákra a kísérők költségével együtt.</p></div>
+  <p id="invite-note" role="status"></p><div id="suggestion"></div>
+  <form id="trip-search" class="trip-form">
+    <div class="trip-fields">
+      <label>Érkezés<input required type="date" name="from"></label>
+      <label>Hazautazás<input required type="date" name="to"></label>
+      <label>Diákok<input required type="number" inputmode="numeric" name="pupils" min="1" max="120" value="28"></label>
+      <label>Kísérő tanárok<input required type="number" inputmode="numeric" name="teachers" min="1" max="12" value="3"></label>
+    </div>
+    <details><summary>Étkezés és korosztály</summary>
+      <p>Az alapcsomagban reggeli, vacsora és egy este közös pizzasütés szerepel.</p>
+      <div class="trip-fields"><label>Diákok életkora<select name="age"><option value="u14">14 év alatt</option><option value="o14">14 éves kortól</option></select></label>
+      <label>Reggeli<select name="breakfast"><option value="hagyomanyos">Hagyományos</option><option value="svedasztalos">Svédasztalos</option><option value="none">Nem kérünk</option></select></label></div>
+      <label class="tick"><input name="dinner" type="checkbox" checked>Vacsora minden este</label>
+      <label class="tick"><input name="pizza" type="checkbox" checked>Pizza-workshop egy vacsora helyett</label>
+      <label class="tick"><input name="lunch" type="checkbox">Ebéd az érkezés utáni napokon</label>
+    </details>
+    <details><summary>Második időpont megadása</summary><label>Másik lehetséges érkezés<input type="date" name="alternative"></label><small>Ugyanannyi éjszakával és ugyanazzal a létszámmal számolunk.</small></details>
+    <details><summary>Szobabeosztás nemek szerint (választható)</summary>
+      <div class="trip-fields"><label>Lányok száma<input type="number" name="girls" min="0" inputmode="numeric"></label>
+      <label>Tanárnők száma<input type="number" name="women" min="0" inputmode="numeric"></label></div>
+      <small>A többieket a másik csoportba számoljuk.</small>
+    </details>
+    <button class="btn">Mutassa a szabad házakat</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <section id="results" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">A három siófoki ház</h2><p id="result-period"></p><div id="alternate-search"></div><div id="cards"></div></section>
+  <a id="inquiry-link" class="link" href="#tervezo">Kérek személyre szabott ajánlatot</a>
+</section>
+<dialog id="house" class="trip-sheet" aria-labelledby="house-name">
+  <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
+  <h2 id="house-name"></h2><div id="house-content"></div>
+  <button class="btn" type="button" id="choose">Ezt a házat választom</button>
+  <a class="trip-fallback" href="#tervezo">Inkább ajánlatot kérek</a>
+</dialog>
+<dialog id="checkout" class="trip-sheet" aria-labelledby="checkout-title">
+  <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
+  <h2 id="checkout-title">Előjegyzés 72 órára</h2>
+  <p id="summary"></p>
+  <form id="teacher" class="trip-form" method="dialog">
+    <fieldset id="identity"><legend>Iskola és kapcsolattartó</legend>
+      <label>Iskola neve vagy OM-azonosítója<input id="kir" maxlength="80" autocomplete="off" placeholder="Legalább 3 betű vagy a 6 jegyű azonosító"></label>
+      <div id="choices"></div><p id="official" role="status"></p>
+      <label>Pedagógus neve<input id="teacher-name" autocomplete="name" minlength="2" maxlength="100" required></label>
+      <label>E-mail-cím<input id="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <small>A magáncímét is megadhatja. Ide küldjük az ajánlatot és a szülői tájékoztatót.</small>
+      <label class="tick"><input id="returning" type="checkbox">Iskolánk már járt Önöknél</label>
+    </fieldset>
+    <div id="code-step" hidden><label>Hatjegyű e-mail-kód<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+      <button class="ghost" type="button" id="resend">Kód újraküldése</button> <button class="ghost" type="button" id="change-email">Másik e-mail-címet adok meg</button></div>
+    <div id="hold-step" hidden><p id="final-price"></p><label class="tick"><input id="agree" type="checkbox"><span>Elolvastam az <a href="/adatkezeles.html" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztatót</a>, és kérem az előjegyzést, valamint az ajánlatot a megadott e-mail-címre.</span></label></div>
+    <p id="checkout-status" role="status"></p><button class="btn" id="next">Tovább az e-mail ellenőrzéséhez</button>
+  </form>
+  <a class="trip-fallback" href="#tervezo">Inkább ajánlatot kérek</a>
+</dialog>
+<section id="receipt" class="trip-section" hidden aria-labelledby="receipt-title"><h2 id="receipt-title" tabindex="-1">Előjegyeztük az osztály helyét.</h2><p id="receipt-text"></p><p>Az ajánlatot és a továbbküldhető szülői tájékoztatót a megadott e-mail-címre küldjük. A foglalást az előleg beérkezése véglegesíti.</p></section>
+<section id="tervezo" class="section planner" aria-labelledby="tervezo-cim">
+  <div class="sec-head">
+    <p class="kicker">Árkalkulátor</p>
+    <h2 id="tervezo-cim">Számolja ki a kirándulás árát <em>most.</em></h2>
+    <p>Állítsa be a létszámot és az étkezést: a teljes árat tételesen, a számítással együtt látja. Kötelezettség nélkül.</p>
+  </div>
+  <div class="planner-grid">
+    <form data-tervezo class="planner-form" novalidate>
+      <fieldset class="row2">
+        <legend class="sr-only">Létszám</legend>
+        <div class="stepper"><label for="f-students">Diákok</label><div><button type="button" data-step="students:-1" aria-label="Eggyel kevesebb diák">−</button><input id="f-students" name="students" type="number" inputmode="numeric" min="0" max="400" value="24"><button type="button" data-step="students:1" aria-label="Eggyel több diák">+</button></div></div>
+        <div class="stepper"><label for="f-teachers">Kísérők</label><div><button type="button" data-step="teachers:-1" aria-label="Eggyel kevesebb kísérő">−</button><input id="f-teachers" name="teachers" type="number" inputmode="numeric" min="0" max="40" value="2"><button type="button" data-step="teachers:1" aria-label="Eggyel több kísérő">+</button></div></div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>A diákok életkora</legend>
+        <label><input type="radio" name="age" value="u14" checked><span>14 év alatt</span></label>
+        <label><input type="radio" name="age" value="o14"><span>14 éves kortól</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="f-month">Hónap (2027)</label>
+        <select id="f-month" name="month">
+          <option value="apr">Április</option><option value="maj" selected>Május</option><option value="jun">Június</option>
+          <option value="szep">Szeptember</option><option value="okt">Október</option><option value="mas">Más hónap</option>
+        </select>
+      </div>
+      <fieldset class="seg">
+        <legend>Éjszakák</legend>
+        <label><input type="radio" name="nights" value="1"><span>1 éj</span></label>
+        <label><input type="radio" name="nights" value="2" checked><span>2 éj</span></label>
+        <label><input type="radio" name="nights" value="3"><span>3 éj</span></label>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Reggeli</legend>
+        <label><input type="radio" name="breakfast" value="hagyomanyos" checked><span>Hagyományos</span></label>
+        <label><input type="radio" name="breakfast" value="svedasztalos"><span>Svédasztalos</span></label>
+        <label><input type="radio" name="breakfast" value="none"><span>Nem kérünk</span></label>
+      </fieldset>
+      <fieldset class="checks">
+        <legend>Étkezés és program</legend>
+        <label><input type="checkbox" name="dinner" checked><span>Vacsora minden este</span></label>
+        <label><input type="checkbox" name="pizza" checked><span>Pizza-workshop <small>(egy vacsora helyett)</small></span></label>
+        <label><input type="checkbox" name="lunch"><span>Ebéd <small>(az érkezés utáni napokon)</small></span></label>
+        <label><input type="checkbox" name="secondClass"><span>Még egy osztály jön az iskolánkból ebben a szezonban <small>(osztályonként legfeljebb 2 tanár szállása ingyenes)</small></span></label>
+      </fieldset>
+    </form>
+    <div class="planner-out" aria-live="polite">
+      <div class="out-head"><span>Tájékoztató ár</span><strong data-tervezo-total>—</strong><small data-tervezo-sub></small></div>
+      <div data-tervezo-out></div>
+      <button class="btn btn-wide" type="button" data-tervezo-cta>Ajánlatot kérek <span aria-hidden="true">→</span></button>
+      <p class="fine">Ez még nem foglalás. Az ajánlatkérés után megnézzük a szabad helyeket, és válaszban küldjük a pontos ajánlatot. Az opció ideiglenes helyfoglalás az előleg beérkezéséig.</p>
+    </div>
+  </div>
+</section>
+<aside class="deadline" aria-label="Határidő">
+  <p><strong>2027-es kirándulás idei áron:</strong> az ajánlat akkor érvényes, ha a foglalást megerősítik, és az előleg <strong>2026. december 31-ig</strong> beérkezik. Ezt követően áraink változnak.</p>
+</aside>
+
+<ul class="proof" aria-label="Röviden">
+  <li><span aria-hidden="true">🛁</span>Saját fürdős szobák mindhárom házban</li>
+  <li><span aria-hidden="true">👩‍🏫</span>Tanároknak mindig külön szoba</li>
+  <li><span aria-hidden="true">🧾</span>Nincs idegenforgalmi adó</li>
+  <li><span aria-hidden="true">🧳</span>Egész napos csomagmegőrzés</li>
+</ul>
+
+<section id="arak" class="section prices" aria-labelledby="arak-cim">
+  <div class="sec-head">
+    <h2 id="arak-cim">Szállásárak 2027-re</h2>
+    <p>Minél tovább maradnak, annál kedvezőbb egy éjszaka. Az ár a diákokra és a kísérőkre egyaránt vonatkozik.</p>
+  </div>
+  <ol class="price-cards">
+    <li><span class="n">1 éjszakára</span><strong>5 999</strong><span class="u">Ft/fő/éj</span></li>
+    <li class="pick"><span class="badge">Ajánlott</span><span class="n">2 éjszakára</span><strong>4 999</strong><span class="u">Ft/fő/éj</span></li>
+    <li><span class="n">3 éjszakára</span><strong>3 999</strong><span class="u">Ft/fő/éj</span></li>
+  </ol>
+  <p class="fine">Érvényes 2027. április 1. és július 1., valamint szeptember 1. és november 1. között. Az ár étkezés és programok nélkül értendő. Idegenforgalmi adót osztálykirándulás esetén sem a diákok, sem a kísérő pedagógusok után nem kell fizetni.</p>
+</section>
+
+<section class="section why" aria-labelledby="miert-cim">
+  <div class="sec-head">
+    <h2 id="miert-cim">Miért Siófok, és miért <em>nálunk?</em></h2>
+    <p>Siófok a Balaton legnagyobb városa: a 4. osztályosoktól az érettségizőkig mindenki talál magának programot.</p>
+  </div>
+  <div class="why-grid">
+    <article><span class="ic" aria-hidden="true">📍</span><h3>Minden gyalog elérhető</h3><p>Mindhárom házunk 5–10 perc sétára van a Balaton-parttól, a Víztoronytól és a vasútállomástól. Vonattal érkezve az állomásról is gyalog jönnek.</p></article>
+    <article><span class="ic" aria-hidden="true">🛏️</span><h3>Saját fürdős szobák</h3><p>1, 2, 3, 4 és 5 fős szobák, mindegyik saját fürdőszobával. A szobabeosztást a létszám és a fiúk–lányok aránya szerint állítjuk össze.</p></article>
+    <article><span class="ic" aria-hidden="true">🥣</span><h3>Reggeli nálunk</h3><p>Friss pékáru, tojás, felvágottak, sajtok, müzli, és Ildikó (a reggeliztető hölgy) híres tejberizse, amit a diákok nagyon szeretnek.</p></article>
+    <article><span class="ic" aria-hidden="true">🍕</span><h3>Program a házban</h3><p>Pizza-workshop, ingyenes grillezés, pingpong, tollaslabda, filmvetítés és társasjátékok. Esős napra is van terv.</p></article>
+    <article><span class="ic" aria-hidden="true">🏫</span><h3>Akár több osztály</h3><p>Az iskola több osztállyal is érkezhet egyszerre, így az utazás költsége is megoszlik.</p></article>
+    <article><span class="ic" aria-hidden="true">📸</span><h3>Közös osztályfotó</h3><p>Érkezéskor minden osztályról készítünk egy közös fényképet: egy példányt Önök kapnak, egyet mi tartunk meg emlékbe.</p></article>
+  </div>
+  <figure class="wide-photo">
+    <img src="/osztalykirandulas/img/legifoto-balaton-800.jpg" srcset="/osztalykirandulas/img/legifoto-balaton-800.jpg 800w, /osztalykirandulas/img/legifoto-balaton-1600.jpg 1600w" sizes="(min-width:1100px) 1040px, 100vw" alt="Légifotó Siófokról: a bekarikázott Müller's 1 a háztetők között, a háttérben a Balaton" width="800" height="617" loading="lazy">
+    <figcaption>A Müller's 1 (bekarikázva) és a Balaton. A part pár perc séta.</figcaption>
+  </figure>
+</section>
+
+<section id="hazak" class="section houses" aria-labelledby="hazak-cim">
+  <div class="sec-head">
+    <h2 id="hazak-cim" tabindex="-1">Három ház. <em>Melyik illik az osztályhoz?</em></h2>
+    <p>Egy osztályt egy házban helyezünk el. A végleges házat a létszám és a szabad helyek alapján javasoljuk az ajánlatban.</p>
+  </div>
+  <div class="house-list">
+    <article class="house">
+      <img src="/osztalykirandulas/img/m1-udvar-800.jpg" alt="A Müller's 1 árnyas belső udvara fával és a színes Siófok-fallal" width="800" height="600" loading="lazy">
+      <div class="house-body">
+        <p class="tag">Közepes és nagy osztálynak</p>
+        <h3>Müller's 1 <small>Fő utca 104.</small></h3>
+        <ul>
+          <li>Klímás szobák, központi recepció</li>
+          <li>Belső udvar grillezési lehetőséggel</li>
+          <li>A távozás napján is ebédelhetnek itt</li>
+          <li>Földszinti szobák egy kb. 10–12 fős kis csoportnak</li>
+        </ul>
+      </div>
+    </article>
+    <article class="house">
+      <img src="/osztalykirandulas/img/m2-terasz-800.jpg" alt="A Müller's 2 napos terasza" width="800" height="599" loading="lazy">
+      <div class="house-body">
+        <p class="tag">Kisebb osztálynak</p>
+        <h3>Müller's 2 <small>Kálmán Imre sétány 9.</small></h3>
+        <ul>
+          <li>A Víztoronytól 150 méterre, klimatizált szobák</li>
+          <li>Kandallós társalgó és nagy nyitott terasz a sétányra: itt van a reggeli és a pizza-workshop</li>
+          <li>A wellnessrészleg osztálykirándulásnál nem használható, minden közös tér igen</li>
+          <li>Távozás napján ebéd a Müller's 1-ben, kb. 10 perc sétára</li>
+        </ul>
+      </div>
+    </article>
+    <article class="house">
+      <img src="/osztalykirandulas/img/m3-haz-800.jpg" alt="A Müller's 3 sárga homlokzata a zöld Müller's 3 felirattal" width="800" height="660" loading="lazy">
+      <div class="house-body">
+        <p class="tag">Nagy osztálynak, több osztálynak</p>
+        <h3>Müller's 3 <small>Fő utca 114.</small></h3>
+        <ul>
+          <li>A legnagyobb házunk, saját recepcióval és parkolóval</li>
+          <li>Saját étkező és fedett terasz, udvar</li>
+          <li>Egyszerűbb szobák, klíma helyett ventilátorral</li>
+          <li>A távozás napján itt is ebédelhetnek</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="program" class="section itin" aria-labelledby="minta-cim">
+  <div class="sec-head">
+    <h2 id="minta-cim">Így telhet a kirándulás</h2>
+    <p>Két mintaprogram a saját tapasztalatunk alapján. A programokat Önök választják; a nyitvatartást és a csoportárat érdemes a helyszínnel előre egyeztetni.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Mintaprogramok">
+    <button role="tab" id="t-3nap" aria-controls="p-3nap" aria-selected="true">3 nap · 2 éjszaka <span class="rec">ajánlott</span></button>
+    <button role="tab" id="t-2nap" aria-controls="p-2nap" aria-selected="false" tabindex="-1">2 nap · 1 éjszaka</button>
+  </div>
+  <div id="p-3nap" role="tabpanel" aria-labelledby="t-3nap" class="days">
+    <article class="day"><h3><span>1. nap</span> Megérkezés és belváros</h3><ol>
+      <li><time>délelőtt</time>Érkezés, a csomagokat már délelőtt lerakhatják nálunk.</li>
+      <li><time>délután</time>Víztorony: kilátás a városra és kiállítások, utána séta a Rózsakertben és a parton.</li>
+      <li><time>15:00</time>Szobák elfoglalása.</li>
+      <li><time>este</time>Pizza-workshop: mindenki elkészíti a saját pizzáját, ez egyben a vacsora.</li>
+    </ol></article>
+    <article class="day"><h3><span>2. nap</span> Természet vagy kaland</h3><ol>
+      <li><time>reggel</time>Reggeli nálunk.</li>
+      <li><time>délelőtt</time>Töreki tanösvény egy rövidebb szakasza, vagy Bella Állatpark.</li>
+      <li><time>délután</time>Szezonban a Vizek Háza élménypark; esőben az Ásványmúzeum vagy a Kálmán Imre Emlékház.</li>
+      <li><time>este</time>Vacsora, aztán pingpong, tollaslabda, filmvetítés vagy társasjáték.</li>
+    </ol></article>
+    <article class="day"><h3><span>3. nap</span> Balaton a vízről</h3><ol>
+      <li><time>reggel</time>Reggeli, a szobák elhagyása 10:00-ig. A csomagokat egész nap megőrizzük.</li>
+      <li><time>délelőtt</time>BAHART sétahajózás a siófoki kikötőből (szezonális).</li>
+      <li><time>délben</time>Ebéd nálunk, aztán indulás haza.</li>
+    </ol></article>
+  </div>
+  <div id="p-2nap" role="tabpanel" aria-labelledby="t-2nap" class="days" hidden>
+    <article class="day"><h3><span>1. nap</span> Megérkezés és belváros</h3><ol>
+      <li><time>délelőtt</time>Érkezés, csomagok lerakása.</li>
+      <li><time>délután</time>Víztorony és Rózsakert, közös fotó a parton.</li>
+      <li><time>15:00</time>Szobák elfoglalása.</li>
+      <li><time>este</time>Pizza-workshop, ez egyben a vacsora. Utána filmvetítés vagy társasjáték.</li>
+    </ol></article>
+    <article class="day"><h3><span>2. nap</span> Balaton és hazaút</h3><ol>
+      <li><time>reggel</time>Reggeli, a szobák elhagyása 10:00-ig, csomagmegőrzés.</li>
+      <li><time>délelőtt</time>Sétahajózás, vagy esőben múzeum.</li>
+      <li><time>délben</time>Ebéd nálunk, indulás haza.</li>
+    </ol></article>
+  </div>
+  <p class="more">További ötleteket a <a href="/blog/programajanlo/">siófoki programajánlónkban</a> talál.</p>
+</section>
+
+<section class="section pizza" aria-labelledby="pizza-cim">
+  <div class="pizza-photos">
+    <img src="/osztalykirandulas/img/pizza-feltet-800.jpg" alt="Pizzatészták és feltétek előkészítve a workshop asztalán" width="800" height="501" loading="lazy">
+  </div>
+  <div class="pizza-text">
+    <p class="kicker">Házon belüli program</p>
+    <h2 id="pizza-cim">Pizza-workshop: <em>a vacsorát a diákok sütik.</em></h2>
+    <p>Az osztály együtt készíti el a pizzáját, a tésztanyújtástól a sütésig. Mindig délutáni vagy esti program, legjobb az érkezés estéjén. Egy vacsorát kivált, így egyszerre program és étkezés.</p>
+    <dl class="mini-prices">
+      <div><dt>14 év alatt</dt><dd>4 999 Ft/fő</dd></div>
+      <div><dt>14 évtől és felnőtteknek</dt><dd>6 990 Ft/fő</dd></div>
+    </dl>
+    <a class="link" href="/blog/pizza-workshop/">Részletek a pizza-workshopról →</a>
+  </div>
+</section>
+
+<section class="section meals" aria-labelledby="etkezes-cim">
+  <div class="sec-head">
+    <h2 id="etkezes-cim">Étkezés</h2>
+    <p>A hagyományos reggeli kimért adagokból áll, a svédasztalos hasonló jellegű, de bőségesebb és választékosabb. Ebédet és vacsorát is kérhetnek; a menüt az érkezéshez közeledve, az igényeik alapján egyeztetjük.</p>
+  </div>
+  <div class="meal-table" role="table" aria-label="Étkezési árak">
+    <div role="row" class="mh"><span role="columnheader"></span><span role="columnheader">14 év alatt</span><span role="columnheader">14 évtől</span></div>
+    <div role="row"><span role="rowheader">Hagyományos reggeli</span><span role="cell">1 999 Ft</span><span role="cell">1 999 Ft</span></div>
+    <div role="row"><span role="rowheader">Svédasztalos reggeli</span><span role="cell">1 999 Ft</span><span role="cell">2 999 Ft</span></div>
+    <div role="row"><span role="rowheader">Ebéd</span><span role="cell">2 499 Ft</span><span role="cell">2 999 Ft</span></div>
+    <div role="row"><span role="rowheader">Vacsora</span><span role="cell">2 499 Ft</span><span role="cell">2 999 Ft</span></div>
+  </div>
+  <p class="fine">Árak fő/alkalom. 14 év alatti osztálynál a hagyományos és a svédasztalos reggeli ára is 1 999 Ft, és a kísérők étkezését is a diákárral számoljuk, az elszámolás egyszerűsége miatt. Ételallergiát és különleges étrendet kérjük, előre jelezzék.</p>
+</section>
+
+<section class="section safe" aria-labelledby="nyugalom-cim">
+  <div class="sec-head">
+    <h2 id="nyugalom-cim">Szobák, rend, nyugalom</h2>
+    <p>Amit egy kísérő tanár és a szülők is tudni szeretnének.</p>
+  </div>
+  <div class="rooms" role="list" aria-label="Szobák és fürdők belülről">
+    <figure role="listitem"><img src="/osztalykirandulas/img/m1-szoba-800.jpg" alt="Négyágyas szoba a Müller's 1-ben" width="800" height="1066" loading="lazy"><figcaption>Müller's 1, négyágyas szoba</figcaption></figure>
+    <figure role="listitem"><img src="/osztalykirandulas/img/m1-furdo-800.jpg" alt="Zuhanyzós fürdőszoba a Müller's 1-ben" loading="lazy"><figcaption>Müller's 1, fürdőszoba</figcaption></figure>
+    <figure role="listitem"><img src="/osztalykirandulas/img/m2-szoba-800.jpg" alt="Négyágyas Comfort szoba a Müller's 2-ben" width="800" height="533" loading="lazy"><figcaption>Müller's 2, Comfort szoba</figcaption></figure>
+    <figure role="listitem"><img src="/osztalykirandulas/img/m3-szoba-800.jpg" alt="Négyágyas szoba a Müller's 3-ban" width="800" height="538" loading="lazy"><figcaption>Müller's 3, négyágyas szoba</figcaption></figure>
+    <figure role="listitem"><img src="/osztalykirandulas/img/m3-furdo-800.jpg" alt="Fürdőszoba a Müller's 3-ban" loading="lazy"><figcaption>Müller's 3, fürdőszoba</figcaption></figure>
+  </div>
+  <div class="safe-grid">
+    <div><h3>Szobabeosztás</h3><p>A diákok 1–5 fős, saját fürdős szobákban alszanak. A beosztást a létszám és a fiúk–lányok aránya alapján előre összeállítjuk, a kísérő tanárok külön szobát kapnak.</p></div>
+    <div><h3>Érkezés és távozás</h3><p>A szobák 15:00-tól foglalhatók el, és a távozás napján 10:00-ig kell elhagyni őket. Előtte bármikor érkezhetnek csomagot lerakni, és a távozás napján is egész nap megőrizzük a csomagokat.</p></div>
+    <div><h3>Recepció</h3><p>A Müller's 1-ben központi, a Müller's 3-ban saját recepció működik.</p></div>
+    <div><h3>Mozgáskorlátozott diák</h3><p>Hivatalosan akadálymentesnek minősített szobánk nincs. A Müller's 1 földszinti szobái egy kb. 10–12 fős kis csoportnak elegendőek; mozgáskorlátozott vendégeink minden nyáron itt laknak, segítséggel közlekednek.</p></div>
+  </div>
+</section>
+
+
+
+<section class="section steps" aria-labelledby="menet-cim">
+  <h2 id="menet-cim">Így lesz a kérésből foglalás</h2>
+  <ol class="step-list">
+    <li><strong>Ajánlat</strong><span>Megírják a létszámot és az időpontot, mi elküldjük a pontos ajánlatot.</span></li>
+    <li><strong>Opció és előleg</strong><span>Ha megfelel, opciós foglalást rögzítünk, és előlegbekérőt küldünk: jellemzően kb. 30 000 Ft, 3 napos határidővel. Ha még átbeszélnék a szülőkkel, rugalmasan hosszabbítunk.</span></li>
+    <li><strong>Végleges foglalás</strong><span>Az előleg beérkezésével válik véglegessé a foglalás.</span></li>
+  </ol>
+</section>
+
+<section id="gyik" class="section faq" aria-labelledby="gyik-cim">
+  <h2 id="gyik-cim">Gyakori kérdések</h2>
+  <div class="tabs" role="tablist" aria-label="Kérdések">
+    <button role="tab" id="t-tanar" aria-controls="p-tanar" aria-selected="true">Pedagógusoknak</button>
+    <button role="tab" id="t-szulo" aria-controls="p-szulo" aria-selected="false" tabindex="-1">Szülőknek</button>
+  </div>
+  <div id="p-tanar" role="tabpanel" aria-labelledby="t-tanar" class="qa">
+    <details><summary>Meddig érvényesek az idei árak?</summary><p>A 2027-es kirándulásra akkor érvényes az ajánlat, ha a foglalást megerősítik, és az előleg 2026. december 31-ig beérkezik. Ezt követően áraink változnak.</p></details>
+    <details><summary>Kell idegenforgalmi adót fizetni?</summary><p>Nem. Idegenforgalmi adót osztálykirándulás esetén sem a diákok, sem a kísérő pedagógusok után nem kell fizetni.</p></details>
+    <details><summary>Mi van, ha változik a létszám?</summary><p>Kérjük, a létszámváltozást mielőbb jelezze, hogy egyeztethessük a szobabeosztást és az árat.</p></details>
+    <details><summary>Kisebb csoporttal is jöhetünk?</summary><p>Igen. Hivatalosan 15 főtől számolunk osztályárat; kisebb csoportnak egyedi, kedvezményes ajánlatot küldünk, ami nem sokban tér el az osztályártól.</p></details>
+    <details><summary>Van kedvezmény visszatérő iskoláknak?</summary><p>Ha az iskolából még egy osztály hozzánk jön ugyanabban a szezonban, akár más időpontban, mindkét osztálynál osztályonként legfeljebb két tanár szállása ingyenes. Az étkezésük külön fizetendő.</p></details>
+    <details><summary>Hol ebédelhetünk a távozás napján?</summary><p>A Müller's 1-ben és a Müller's 3-ban a távozás napján is ebédelhetnek nálunk. A Müller's 2-ben ez nem megoldható, ott a kb. 10 perc sétára lévő Müller's 1-ben ebédelhetnek, ugyanazon az áron.</p></details>
+    <details><summary>Használhatjuk a Müller's 2 wellnessrészlegét?</summary><p>Osztálykirándulásnál a wellnessrészleg nem használható, a közös terek (a kandallós társalgó és a sétányra néző nagy terasz) viszont igen.</p></details>
+  </div>
+  <div id="p-szulo" role="tabpanel" aria-labelledby="t-szulo" class="qa" hidden>
+    <details><summary>Hol alszanak a gyerekek?</summary><p>1–5 fős, saját fürdőszobás szobákban. A szobabeosztást a fiúk–lányok aránya szerint előre összeállítjuk, a kísérő tanárok külön szobában alszanak.</p></details>
+    <details><summary>Mit esznek a gyerekek?</summary><p>Reggelit nálunk kapnak, ebédet és vacsorát is kérhet az osztály. Az ételallergiát és a különleges étrendet a tanár előre jelzi nekünk.</p></details>
+    <details><summary>Messze van a Balaton?</summary><p>Mindhárom házunk 5–10 perc sétára van a Balaton-parttól, a Víztoronytól és a vasútállomástól.</p></details>
+    <details><summary>Van wifi?</summary><p>Igen, mindhárom házban.</p></details>
+    <details><summary>Hogyan érhetjük el Önöket?</summary><p>Ajánlatkéréssel és kérdésekkel minden nap, hétvégén is 8 és 17 óra között hívhat minket: +36 20 413 1146. E-mail: mullers106@gmail.com.</p></details>
+  </div>
+</section>
+
+<section class="section final" aria-labelledby="zaro-cim">
+  <h2 id="zaro-cim">Szeretettel várjuk <em>az osztályát Siófokon!</em></h2>
+  <p>Kérdése van? Írjon vagy hívjon minket bizalommal.</p>
+  <div class="final-actions">
+    <a class="btn" href="#tervezo">Kiszámolom az árat <span aria-hidden="true">→</span></a>
+    <a class="ghost" href="mailto:mullers106@gmail.com">mullers106@gmail.com</a>
+    <a class="ghost" href="tel:+36204131146">+36 20 413 1146</a>
+  </div>
+  <p class="sign">Müller Valentin és a Müller's csapata</p>
+</section>
+</main>
+
+<footer class="foot">
+  <p><strong>Müller's Panzió Siófok</strong> · Müller's 1: Fő utca 104. · Müller's 2: Kálmán Imre sétány 9. · Müller's 3: Fő utca 114.</p>
+  <p><a href="/adatkezeles.html">Adatkezelési tájékoztató</a> · <a href="/aszf.html">ÁSZF</a> · <a href="/hazirend.html">Házirend</a> · <a href="/cookie.html">Sütikezelés</a></p>
+</footer>
+
+<div class="dock" aria-label="Ár és ajánlatkérés">
+  <div><small>Tájékoztató ár</small><strong data-tervezo-total>—</strong></div>
+  <a class="btn" href="#tervezo" data-dock-link>Ajánlatot kérek</a>
+</div>
+
+<dialog class="sheet" data-tervezo-dialog aria-labelledby="sheet-cim">
+  <form method="dialog" class="sheet-form">
+    <div class="sheet-head"><h2 id="sheet-cim">Ajánlatkérés összefoglalója</h2><button type="button" class="x" data-close aria-label="Bezárás">×</button></div>
+    <p class="proto-note">A gomb megnyitja a kitöltött levelet. Az ajánlatkérést a saját levelezőjéből küldheti el.</p>
+    <div class="sheet-fields">
+      <label>Az Ön neve<input name="name" autocomplete="name"></label>
+      <label>Választott ház<select name="preferredBuilding"><option value="">A panzió javaslatát kérem</option><option>Müller's 1</option><option>Müller's 2</option><option>Müller's 3</option></select></label>
+      <label>Iskola, település<input name="school" autocomplete="organization"></label>
+      <label>E-mail<input name="email" type="email" autocomplete="email"></label>
+      <label>Telefon<input name="phone" type="tel" autocomplete="tel"></label>
+      <label class="span2">Lehetséges dátumok<input name="dates" placeholder="pl. május 23–25. vagy június eleje"></label>
+      <label class="span2">Megjegyzés<textarea name="note" rows="2" placeholder="pl. fiúk–lányok aránya, allergia"></textarea></label>
+    </div>
+    <pre class="summary" data-summary></pre>
+    <div class="sheet-actions">
+      <a class="btn" data-mailto href="mailto:mullers106@gmail.com">Levél megnyitása <span aria-hidden="true">→</span></a>
+      <button type="button" class="ghost" data-copy>Szöveg másolása</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/osztalykirandulas/tervezo.js"></script>
+<script src="/osztalykirandulas/tervezo-ui.js"></script>
+<script src="/osztalykirandulas/dock.js"></script>
+<script type="module" src="/osztalykirandulas/trip.js"></script>
+<script data-local-consent-only src="/assets/consent.js"></script>
+</body>
+</html>
