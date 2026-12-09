@@ -106,6 +106,13 @@ async function checkInquiry(engine) {
     assert.match(message,/2027-05-12 – 2027-05-14/);
     assert.match(message,/27 diák/);
     assert.match(message,/Választott ház: Müller's 3/);
+    await dialog.locator('[data-close]').click();
+    await search.locator('[name=pupils]').fill('26');
+    // Use the sticky link directly after editing, without submitting the date form.
+    await page.locator('[data-dock-link]').evaluate(link => link.click());
+    await page.locator('[data-tervezo-cta]').click();
+    const sticky = decodeURIComponent(await dialog.locator('[data-mailto]').getAttribute('href'));
+    assert.match(sticky,/2027-05-12 – 2027-05-14/); assert.match(sticky,/26 diák/);
     assert.equal(await page.locator('#checkout').isVisible(),false);
     assert.deepEqual(activity,[]);
     console.log(engine.name()+' PASS default dates, house preference, manual inquiry; zero App calls');

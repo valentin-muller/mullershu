@@ -159,7 +159,7 @@ async function search() {
     if (version === id) invalidate('Most nem tudjuk ellenőrizni a szabad helyeket. Az árkalkulátorral személyre szabott ajánlatot kérhet.');
   }
 }
-$('inquiry-link').addEventListener('click', () => {
+function syncInquiryLink() {
   if (frm.checkValidity()) syncFallback();
   else {
     const calc = document.querySelector('[data-tervezo]');
@@ -168,7 +168,8 @@ $('inquiry-link').addEventListener('click', () => {
     document.querySelector('[data-tervezo-dialog] form').elements.dates.value = '';
     calc.dispatchEvent(new Event('input'));
   }
-});
+}
+$('inquiry-link').addEventListener('click', syncInquiryLink);
 function syncFallback() {
   const calc = document.querySelector('[data-tervezo]'), q = party();
   calc.elements.students.value = q.pupils; calc.elements.teachers.value = q.teachers;
@@ -231,6 +232,11 @@ if (mode === 'live' || mode === 'fixture') {
 }
 
 if (mode === 'inquiry') {
+  document.querySelectorAll('a[href="#tervezo"]:not(#inquiry-link)').forEach(link => {
+    link.addEventListener('click', () => {
+      if (inquiryChanged) syncInquiryLink();
+    });
+  });
   $('idopont').hidden = false; dateBounds();
   $('trip-heading').nextElementSibling.textContent = 'Adja meg az időpontot és a létszámot, majd válasszon a három ház közül. Az ajánlatban visszaigazoljuk, hol fér el az osztály.';
   frm.querySelector('button').textContent = 'Megnézem a három házat';
@@ -240,13 +246,15 @@ if (mode === 'inquiry') {
   });
   document.querySelectorAll('#hazak .house-body').forEach((body, index) => {
     const name = "Müller's " + (index + 1);
-    body.append(action('Erre a házra kérek ajánlatot', () => {
+    const chooseHouse = action('Erre a házra kérek ajánlatot', () => {
       if (inquiryChanged) {
         if (!frm.reportValidity()) return;
         syncFallback(); inquiryChanged = false;
       }
       document.querySelector('[data-tervezo-dialog] form').elements.preferredBuilding.value = name;
       document.querySelector('[data-tervezo-cta]').click();
-    }, 'btn'));
+    }, 'btn');
+    chooseHouse.setAttribute('aria-label', name + ' – erre a házra kérek ajánlatot');
+    body.append(chooseHouse);
   });
 }
