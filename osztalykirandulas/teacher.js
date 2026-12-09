@@ -49,7 +49,9 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
   setInterval(() => { if (stage === 'code' && box.open) updateResend(); }, 1000);
   function remember() {
     if (!challenge) return;
-    stash('verification', { challenge, school, quote, trip, campaign, summary: $('summary').textContent,
+    const savedCampaign = { utm: campaign.utm };
+    if (entry.attribution(campaign).analyticsConsent && campaign.campaignId) savedCampaign.campaignId = campaign.campaignId;
+    stash('verification', { challenge, school, quote, trip, campaign: savedCampaign, summary: $('summary').textContent,
       name: $('teacher-name').value, email: email(), returning: $('returning').checked });
   }
   function show() { if (!box.open) box.showModal(); }
