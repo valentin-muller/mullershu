@@ -82,6 +82,7 @@
   <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
   <h2 id="house-name"></h2><div id="house-content"></div>
   <button class="btn" type="button" id="choose">Ezt a házat választom</button>
+  <a class="trip-fallback" href="#tervezo">Inkább ajánlatot kérek</a>
 </dialog>
 <dialog id="checkout" class="trip-sheet" aria-labelledby="checkout-title">
   <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
@@ -97,10 +98,11 @@
       <label class="tick"><input id="returning" type="checkbox">Iskolánk már járt Önöknél</label>
     </fieldset>
     <div id="code-step" hidden><label>Hatjegyű e-mail-kód<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
-      <button class="ghost" type="button" id="resend">Kód újraküldése</button></div>
+      <button class="ghost" type="button" id="resend">Kód újraküldése</button> <button class="ghost" type="button" id="change-email">Másik e-mail-címet adok meg</button></div>
     <div id="hold-step" hidden><p id="final-price"></p><label class="tick"><input id="agree" type="checkbox"><span>Elolvastam az <a href="/adatkezeles.html" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztatót</a>, és kérem az előjegyzést, valamint az ajánlatot a megadott e-mail-címre.</span></label></div>
     <p id="checkout-status" role="status"></p><button class="btn" id="next">Tovább az e-mail ellenőrzéséhez</button>
   </form>
+  <a class="trip-fallback" href="#tervezo">Inkább ajánlatot kérek</a>
 </dialog>
 <section id="receipt" class="trip-section" hidden aria-labelledby="receipt-title"><h2 id="receipt-title" tabindex="-1">Előjegyeztük az osztály helyét.</h2><p id="receipt-text"></p><p>Az ajánlatot és a továbbküldhető szülői tájékoztatót a megadott e-mail-címre küldjük. A foglalást az előleg beérkezése véglegesíti.</p></section>
 <section id="tervezo" class="section planner" aria-labelledby="tervezo-cim">

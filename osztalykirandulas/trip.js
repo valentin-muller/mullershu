@@ -1,5 +1,5 @@
 import { mode } from './trip-config.js';
-import { $, action, addDays, api, date, deadline, el, ft } from './trip-api.js';
+import { $, action, addDays, api, date, deadline, el, ft, stash } from './trip-api.js';
 import { teacherFlow } from './teacher.js';
 
 const entry = window.consumeSchoolEntry();
@@ -177,7 +177,7 @@ $('choose').addEventListener('click', () => {
   const { input, quote, name } = selected; $('house').close();
   teacher.open(input, quote, name + ' · ' + range(input.from, input.to) + ' · ' + input.pupils + ' diák, ' + input.teachers + ' kísérő');
 });
-document.querySelectorAll('[data-dismiss]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('[data-dismiss], .trip-fallback').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 frm.addEventListener('submit', e => { e.preventDefault(); search(); });
 frm.addEventListener('input', () => { invalidate(); dateBounds(); });
 document.addEventListener('visibilitychange', checkFresh);
@@ -192,6 +192,7 @@ if (mode === 'live' || mode === 'fixture') {
   document.querySelector('.hero .lead').textContent = 'Saját fürdős szobák, külön hely a tanároknak, közös vacsora az udvaron. Nézze meg, melyik siófoki házunkban fér el az osztály.';
   if (mode === 'fixture') $('trip-heading').after(el('p', 'Bemutató · kitalált időpontok és árak, próba-előjegyzés.'));
   if (entry.invitation) {
+    stash('verification', null); stash('pendingHold', null);
     try {
       const data = await api('invitation', { proof: entry.invitation });
       Object.assign(invitation, data, { proof: entry.invitation });

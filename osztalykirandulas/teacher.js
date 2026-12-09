@@ -124,6 +124,11 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
     status('A hatjegyű kódot a megadott e-mail-címre küldjük. A kód legfeljebb 10 percig használható.');
     $('code').focus();
   }
+  $('change-email').addEventListener('click', () => {
+    if (sending) return;
+    challenge = null; binding = null; verificationRequest = null; stash('verification', null);
+    $('code').value = ''; setStage('identity'); status('Adja meg az új e-mail-címet.'); $('email').focus();
+  });
   $('resend').addEventListener('click', async () => {
     if ($('resend').disabled) return;
     sending = true; updateResend(); $('next').disabled = true;
@@ -134,7 +139,10 @@ export function teacherFlow({ invitation, entry, onTaken, onSuccess, restoreSear
     finally { sending = false; updateResend(); $('next').disabled = false; }
   });
   const busy = value => {
-    sending = value; $('next').disabled = value; box.querySelector('[data-dismiss]').disabled = value;
+    sending = value;
+    box.querySelector('.trip-fallback').hidden = value;
+    $('change-email').disabled = value;
+    $('next').disabled = value; box.querySelector('[data-dismiss]').disabled = value;
     $('identity').disabled = value || stage !== 'identity'; $('code').readOnly = value; $('agree').disabled = value;
   };
   box.addEventListener('cancel', event => { if (sending) event.preventDefault(); });

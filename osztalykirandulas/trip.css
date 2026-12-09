@@ -37,3 +37,4 @@ body.live .dock {display:none}.trip-form .btn {justify-self:start}
 @media(min-width:800px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.trip-fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:899px){.hero .ph-a,.hero .ph-b{display:none}.hero .ph-main{aspect-ratio:2.55}.hero{gap:16px;padding-bottom:0}.hero .lead{font-size:16px}.trip-section{padding-top:24px}}
 .trip-form select {min-height:44px; padding:6px; border:1px solid #827d73; border-radius:8px; background:white}
+.trip-fallback {display:inline-flex; align-items:center; min-height:44px; margin-top:10px; color:var(--lake-ink)}
