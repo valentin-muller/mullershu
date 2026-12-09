@@ -42,7 +42,7 @@
     var i = input || {};
     var students = int(i.students, 0, 400);
     var teachers = int(i.teachers, 0, 40);
-    var nights = int(i.nights, 1, 3);
+    var nights = int(i.nights, 1, 7);
     var age = i.age === 'o14' ? 'o14' : 'u14';
     var month = MONTHS.filter(function (m) { return m.id === i.month; })[0] || MONTHS[1];
     var people = students + teachers;
@@ -53,6 +53,7 @@
 
     if (people === 0) { res.status = 'empty'; return res; }
     if (people < PRICES.minClass) { res.status = 'small'; return res; }
+    if (nights > 3) { res.status = 'extended'; return res; }
     if (!month.ok) { res.status = 'season'; return res; }
 
     function add(group, label, qty, times, unit, kind) {
@@ -112,7 +113,7 @@
     var L = [];
     L.push('Kedves Müller’s Panzió!');
     L.push('');
-    L.push('Osztálykirándulásra kérnék ajánlatot / opciós foglalást 2027-re.');
+    L.push('Osztálykirándulásra kérnék ajánlatot 2027-re.');
     L.push('');
     if (c.name) L.push('Kapcsolattartó: ' + c.name);
     if (c.school) L.push('Iskola: ' + c.school);
@@ -131,6 +132,8 @@
       L.push('Összesen: ' + ft(r.total) + ' (átlagosan ' + ft(r.perPerson) + '/fő)');
     } else if (r.status === 'small') {
       L.push('(15 fő alatti csoport: egyedi ajánlatot kérek.)');
+    } else if (r.status === 'extended') {
+      L.push('(Három éjszakánál hosszabb útra egyedi ajánlatot kérek.)');
     } else if (r.status === 'season') {
       L.push('(A kedvezményes időszakon kívüli időpont: egyedi ajánlatot kérek.)');
     }

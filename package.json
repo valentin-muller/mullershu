@@ -1,10 +1,12 @@
 {
   "scripts": {
     "dev": "python3 -m http.server 8000 --bind 127.0.0.1",
-    "check": "node --check script.js && node --check assets/consent.js && node --check api/mellow-inquiry.js && node --check mullers2-wellness/mellow/booking-adapter.js && node --check mullers2-wellness/mellow/booking.js && node --check mullers2-wellness/mellow/mellow.js && node --check mullers2-wellness/mellow/entrance.js && node --check mullers2-wellness/mellow/salt.js && node --check mullers2-wellness/mellow/sack-pour.js && node --check mullers2-wellness/mellow/gallery.js && node --check assets/school-campaign-analytics.js && node --check osztalykirandulas/tervezo.js && node --check osztalykirandulas/tervezo-ui.js && node --check osztalykirandulas/dock.js",
+    "check": "node --check script.js && node --check assets/consent.js && node --check api/mellow-inquiry.js && node --check mullers2-wellness/mellow/booking-adapter.js && node --check mullers2-wellness/mellow/booking.js && node --check mullers2-wellness/mellow/mellow.js && node --check mullers2-wellness/mellow/entrance.js && node --check mullers2-wellness/mellow/salt.js && node --check mullers2-wellness/mellow/sack-pour.js && node --check mullers2-wellness/mellow/gallery.js && node --check assets/school-campaign-analytics.js && node --check osztalykirandulas/tervezo.js && node --check osztalykirandulas/tervezo-ui.js && node --check osztalykirandulas/dock.js && node --check osztalykirandulas/entry.js && node --check osztalykirandulas/trip.js && node --check osztalykirandulas/teacher.js && node --check osztalykirandulas/trip-api.js && node --check osztalykirandulas/szulok/parent.js",
     "test:inquiry": "node --test .impeccable/mullers2-mellow/calendar-inquiry-v1/booking.test.cjs .impeccable/mullers2-mellow/calendar-inquiry-v1/inquiry-api.test.cjs",
     "test:school-analytics": "node --test tests/school-campaign-analytics.test.cjs",
-    "test:osztalykirandulas": "node --test tests/osztalykirandulas-tervezo.test.cjs"
+    "test:osztalykirandulas": "node --test tests/osztalykirandulas-tervezo.test.cjs tests/school-trip/entry.test.cjs",
+    "dev:school-trip": "node tests/school-trip/server.mjs",
+    "test:school-trip:browser": "node tests/school-trip/browser.mjs"
   },
   "dependencies": {
     "nodemailer": "10.0.14",

@@ -29,7 +29,10 @@
     },
   };
 
+  // Sensitive pages use the same consent choice without loading third-party scripts.
+  const localConsentOnly = document.currentScript?.hasAttribute?.("data-local-consent-only");
   const loadGtm = () => {
+    if (localConsentOnly) return;
     if (window.__mullersGtmLoaded) {
       return;
     }

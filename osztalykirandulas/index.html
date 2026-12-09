@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <script src="/osztalykirandulas/entry.js"></script>
   <title>Osztálykirándulás 2027 Siófokon · Müller's Panzió</title>
   <meta name="description" content="Osztálykirándulás Siófok belvárosában: saját fürdős szobák, tanároknak külön szoba, reggeli és pizza-workshop. Számolja ki az osztály árát 2027-re.">
   <meta name="theme-color" content="#f7f2e8">
   <link rel="icon" href="/assets/logo.ico">
   <link rel="preload" as="image" href="/osztalykirandulas/img/siofok-fal-800.jpg" imagesrcset="/osztalykirandulas/img/siofok-fal-800.jpg 800w, /osztalykirandulas/img/siofok-fal-1600.jpg 1600w" imagesizes="(min-width:900px) 52vw, 100vw">
   <link rel="stylesheet" href="/osztalykirandulas/a.css?v=1">
+<link rel="stylesheet" href="/osztalykirandulas/trip.css">
+<link rel="stylesheet" href="/assets/consent.css">
 </head>
 <body>
 <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
@@ -26,7 +29,7 @@
 
 <section class="hero" aria-labelledby="cim">
   <div class="hero-text">
-    <p class="kicker">🎒 Osztálykirándulás 2027 · Siófok</p>
+    <p class="kicker">Osztálykirándulás 2027 · Siófok</p>
     <h1 id="cim">Az osztály együtt, egy házban, <em>pár perc sétára a Balatontól.</em></h1>
     <p class="lead">Családi panziónk három siófoki házában évek óta fogadunk osztálykirándulókat, több száz diák járt már nálunk. Saját fürdős szobák, reggeli nálunk, este pizza-workshop. A kirándulás árát itt, az oldalon azonnal kiszámolhatja.</p>
     <div class="hero-cta">
@@ -44,6 +47,115 @@
   </div>
 </section>
 
+<section id="idopont" class="trip-section" aria-labelledby="trip-heading" hidden>
+  <div class="trip-heading"><h2 id="trip-heading">Mikor jönne az osztály?</h2>
+  <p>Válasszon időpontot. Megmutatjuk, melyik házban férnek el, és mennyi jut egy diákra a kísérők költségével együtt.</p></div>
+  <p id="invite-note" role="status"></p><div id="suggestion"></div>
+  <form id="trip-search" class="trip-form">
+    <div class="trip-fields">
+      <label>Érkezés<input required type="date" name="from"></label>
+      <label>Hazautazás<input required type="date" name="to"></label>
+      <label>Diákok<input required type="number" inputmode="numeric" name="pupils" min="1" max="120" value="28"></label>
+      <label>Kísérő tanárok<input required type="number" inputmode="numeric" name="teachers" min="1" max="12" value="3"></label>
+    </div>
+    <details><summary>Étkezés és korosztály</summary>
+      <p>Az alapcsomagban reggeli, vacsora és egy este közös pizzasütés szerepel.</p>
+      <div class="trip-fields"><label>Diákok életkora<select name="age"><option value="u14">14 év alatt</option><option value="o14">14 éves kortól</option></select></label>
+      <label>Reggeli<select name="breakfast"><option value="hagyomanyos">Hagyományos</option><option value="svedasztalos">Svédasztalos</option><option value="none">Nem kérünk</option></select></label></div>
+      <label class="tick"><input name="dinner" type="checkbox" checked>Vacsora minden este</label>
+      <label class="tick"><input name="pizza" type="checkbox" checked>Pizza-workshop egy vacsora helyett</label>
+      <label class="tick"><input name="lunch" type="checkbox">Ebéd az érkezés utáni napokon</label>
+    </details>
+    <details><summary>Második időpont megadása</summary><label>Másik lehetséges érkezés<input type="date" name="alternative"></label><small>Ugyanannyi éjszakával és ugyanazzal a létszámmal számolunk.</small></details>
+    <details><summary>Szobabeosztás nemek szerint (választható)</summary>
+      <div class="trip-fields"><label>Lányok száma<input type="number" name="girls" min="0" inputmode="numeric"></label>
+      <label>Tanárnők száma<input type="number" name="women" min="0" inputmode="numeric"></label></div>
+      <small>A többieket a másik csoportba számoljuk.</small>
+    </details>
+    <button class="btn">Mutassa a szabad házakat</button>
+  </form>
+  <p id="search-status" role="status"></p>
+  <section id="results" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">A három siófoki ház</h2><p id="result-period"></p><div id="alternate-search"></div><div id="cards"></div></section>
+  <a id="inquiry-link" class="link" href="#tervezo">Kérek személyre szabott ajánlatot</a>
+</section>
+<dialog id="house" class="trip-sheet" aria-labelledby="house-name">
+  <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
+  <h2 id="house-name"></h2><div id="house-content"></div>
+  <button class="btn" type="button" id="choose">Ezt a házat választom</button>
+</dialog>
+<dialog id="checkout" class="trip-sheet" aria-labelledby="checkout-title">
+  <button type="button" class="x" data-dismiss aria-label="Bezárás">×</button>
+  <h2 id="checkout-title">Előjegyzés 72 órára</h2>
+  <p id="summary"></p>
+  <form id="teacher" class="trip-form" method="dialog">
+    <fieldset id="identity"><legend>Iskola és kapcsolattartó</legend>
+      <label>Iskola neve vagy OM-azonosítója<input id="kir" maxlength="80" autocomplete="off" placeholder="Legalább 3 betű vagy a 6 jegyű azonosító"></label>
+      <div id="choices"></div><p id="official" role="status"></p>
+      <label>Pedagógus neve<input id="teacher-name" autocomplete="name" minlength="2" maxlength="100" required></label>
+      <label>E-mail-cím<input id="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <small>A magáncímét is megadhatja. Ide küldjük az ajánlatot és a szülői tájékoztatót.</small>
+      <label class="tick"><input id="returning" type="checkbox">Iskolánk már járt Önöknél</label>
+    </fieldset>
+    <div id="code-step" hidden><label>Hatjegyű e-mail-kód<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+      <button class="ghost" type="button" id="resend">Kód újraküldése</button></div>
+    <div id="hold-step" hidden><p id="final-price"></p><label class="tick"><input id="agree" type="checkbox"><span>Elolvastam az <a href="/adatkezeles.html" target="_blank" rel="noopener noreferrer">adatkezelési tájékoztatót</a>, és kérem az előjegyzést, valamint az ajánlatot a megadott e-mail-címre.</span></label></div>
+    <p id="checkout-status" role="status"></p><button class="btn" id="next">Tovább az e-mail ellenőrzéséhez</button>
+  </form>
+</dialog>
+<section id="receipt" class="trip-section" hidden aria-labelledby="receipt-title"><h2 id="receipt-title" tabindex="-1">Előjegyeztük az osztály helyét.</h2><p id="receipt-text"></p><p>Az ajánlatot és a továbbküldhető szülői tájékoztatót a megadott e-mail-címre küldjük. A foglalást az előleg beérkezése véglegesíti.</p></section>
+<section id="tervezo" class="section planner" aria-labelledby="tervezo-cim">
+  <div class="sec-head">
+    <p class="kicker">Árkalkulátor</p>
+    <h2 id="tervezo-cim">Számolja ki a kirándulás árát <em>most.</em></h2>
+    <p>Állítsa be a létszámot és az étkezést: a teljes árat tételesen, a számítással együtt látja. Kötelezettség nélkül.</p>
+  </div>
+  <div class="planner-grid">
+    <form data-tervezo class="planner-form" novalidate>
+      <fieldset class="row2">
+        <legend class="sr-only">Létszám</legend>
+        <div class="stepper"><label for="f-students">Diákok</label><div><button type="button" data-step="students:-1" aria-label="Eggyel kevesebb diák">−</button><input id="f-students" name="students" type="number" inputmode="numeric" min="0" max="400" value="24"><button type="button" data-step="students:1" aria-label="Eggyel több diák">+</button></div></div>
+        <div class="stepper"><label for="f-teachers">Kísérők</label><div><button type="button" data-step="teachers:-1" aria-label="Eggyel kevesebb kísérő">−</button><input id="f-teachers" name="teachers" type="number" inputmode="numeric" min="0" max="40" value="2"><button type="button" data-step="teachers:1" aria-label="Eggyel több kísérő">+</button></div></div>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>A diákok életkora</legend>
+        <label><input type="radio" name="age" value="u14" checked><span>14 év alatt</span></label>
+        <label><input type="radio" name="age" value="o14"><span>14 éves kortól</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="f-month">Hónap (2027)</label>
+        <select id="f-month" name="month">
+          <option value="apr">Április</option><option value="maj" selected>Május</option><option value="jun">Június</option>
+          <option value="szep">Szeptember</option><option value="okt">Október</option><option value="mas">Más hónap</option>
+        </select>
+      </div>
+      <fieldset class="seg">
+        <legend>Éjszakák</legend>
+        <label><input type="radio" name="nights" value="1"><span>1 éj</span></label>
+        <label><input type="radio" name="nights" value="2" checked><span>2 éj</span></label>
+        <label><input type="radio" name="nights" value="3"><span>3 éj</span></label>
+      </fieldset>
+      <fieldset class="seg">
+        <legend>Reggeli</legend>
+        <label><input type="radio" name="breakfast" value="hagyomanyos" checked><span>Hagyományos</span></label>
+        <label><input type="radio" name="breakfast" value="svedasztalos"><span>Svédasztalos</span></label>
+        <label><input type="radio" name="breakfast" value="none"><span>Nem kérünk</span></label>
+      </fieldset>
+      <fieldset class="checks">
+        <legend>Étkezés és program</legend>
+        <label><input type="checkbox" name="dinner" checked><span>Vacsora minden este</span></label>
+        <label><input type="checkbox" name="pizza" checked><span>Pizza-workshop <small>(egy vacsora helyett)</small></span></label>
+        <label><input type="checkbox" name="lunch"><span>Ebéd <small>(az érkezés utáni napokon)</small></span></label>
+        <label><input type="checkbox" name="secondClass"><span>Még egy osztály jön az iskolánkból ebben a szezonban <small>(osztályonként legfeljebb 2 tanár szállása ingyenes)</small></span></label>
+      </fieldset>
+    </form>
+    <div class="planner-out" aria-live="polite">
+      <div class="out-head"><span>Tájékoztató ár</span><strong data-tervezo-total>—</strong><small data-tervezo-sub></small></div>
+      <div data-tervezo-out></div>
+      <button class="btn btn-wide" type="button" data-tervezo-cta>Ajánlatot kérek <span aria-hidden="true">→</span></button>
+      <p class="fine">Ez még nem foglalás. Az ajánlatkérés után megnézzük a szabad helyeket, és válaszban küldjük a pontos ajánlatot. Az opció ideiglenes helyfoglalás az előleg beérkezéséig.</p>
+    </div>
+  </div>
+</section>
 <aside class="deadline" aria-label="Határidő">
   <p><strong>2027-es kirándulás idei áron:</strong> az ajánlat akkor érvényes, ha a foglalást megerősítik, és az előleg <strong>2026. december 31-ig</strong> beérkezik. Ezt követően áraink változnak.</p>
 </aside>
@@ -230,59 +342,7 @@
   </div>
 </section>
 
-<section id="tervezo" class="section planner" aria-labelledby="tervezo-cim">
-  <div class="sec-head">
-    <p class="kicker">Árkalkulátor</p>
-    <h2 id="tervezo-cim">Számolja ki a kirándulás árát <em>most.</em></h2>
-    <p>Állítsa be a létszámot és az étkezést: a teljes árat tételesen, a számítással együtt látja. Kötelezettség nélkül.</p>
-  </div>
-  <div class="planner-grid">
-    <form data-tervezo class="planner-form" novalidate>
-      <fieldset class="row2">
-        <legend class="sr-only">Létszám</legend>
-        <div class="stepper"><label for="f-students">Diákok</label><div><button type="button" data-step="students:-1" aria-label="Eggyel kevesebb diák">−</button><input id="f-students" name="students" type="number" inputmode="numeric" min="0" max="400" value="24"><button type="button" data-step="students:1" aria-label="Eggyel több diák">+</button></div></div>
-        <div class="stepper"><label for="f-teachers">Kísérők</label><div><button type="button" data-step="teachers:-1" aria-label="Eggyel kevesebb kísérő">−</button><input id="f-teachers" name="teachers" type="number" inputmode="numeric" min="0" max="40" value="2"><button type="button" data-step="teachers:1" aria-label="Eggyel több kísérő">+</button></div></div>
-      </fieldset>
-      <fieldset class="seg">
-        <legend>A diákok életkora</legend>
-        <label><input type="radio" name="age" value="u14" checked><span>14 év alatt</span></label>
-        <label><input type="radio" name="age" value="o14"><span>14 éves kortól</span></label>
-      </fieldset>
-      <div class="field">
-        <label for="f-month">Hónap (2027)</label>
-        <select id="f-month" name="month">
-          <option value="apr">Április</option><option value="maj" selected>Május</option><option value="jun">Június</option>
-          <option value="szep">Szeptember</option><option value="okt">Október</option><option value="mas">Más hónap</option>
-        </select>
-      </div>
-      <fieldset class="seg">
-        <legend>Éjszakák</legend>
-        <label><input type="radio" name="nights" value="1"><span>1 éj</span></label>
-        <label><input type="radio" name="nights" value="2" checked><span>2 éj</span></label>
-        <label><input type="radio" name="nights" value="3"><span>3 éj</span></label>
-      </fieldset>
-      <fieldset class="seg">
-        <legend>Reggeli</legend>
-        <label><input type="radio" name="breakfast" value="hagyomanyos" checked><span>Hagyományos</span></label>
-        <label><input type="radio" name="breakfast" value="svedasztalos"><span>Svédasztalos</span></label>
-        <label><input type="radio" name="breakfast" value="none"><span>Nem kérünk</span></label>
-      </fieldset>
-      <fieldset class="checks">
-        <legend>Étkezés és program</legend>
-        <label><input type="checkbox" name="dinner" checked><span>Vacsora minden este</span></label>
-        <label><input type="checkbox" name="pizza" checked><span>Pizza-workshop <small>(egy vacsora helyett)</small></span></label>
-        <label><input type="checkbox" name="lunch"><span>Ebéd <small>(az érkezés utáni napokon)</small></span></label>
-        <label><input type="checkbox" name="secondClass"><span>Még egy osztály jön az iskolánkból ebben a szezonban <small>(osztályonként legfeljebb 2 tanár szállása ingyenes)</small></span></label>
-      </fieldset>
-    </form>
-    <div class="planner-out" aria-live="polite">
-      <div class="out-head"><span>Tájékoztató ár</span><strong data-tervezo-total>—</strong><small data-tervezo-sub></small></div>
-      <div data-tervezo-out></div>
-      <button class="btn btn-wide" type="button" data-tervezo-cta>Kérem az ajánlatot / opciót <span aria-hidden="true">→</span></button>
-      <p class="fine">Ez még nem foglalás. Az ajánlatkérés után megnézzük a szabad helyeket, és válaszban küldjük a pontos ajánlatot. Az opció ideiglenes helyfoglalás az előleg beérkezéséig.</p>
-    </div>
-  </div>
-</section>
+
 
 <section class="section steps" aria-labelledby="menet-cim">
   <h2 id="menet-cim">Így lesz a kérésből foglalás</h2>
@@ -342,7 +402,7 @@
 <dialog class="sheet" data-tervezo-dialog aria-labelledby="sheet-cim">
   <form method="dialog" class="sheet-form">
     <div class="sheet-head"><h2 id="sheet-cim">Ajánlatkérés összefoglalója</h2><button type="button" class="x" data-close aria-label="Bezárás">×</button></div>
-    <p class="proto-note">Prototípus: ez az oldal semmit nem küld el. Az alábbi gomb a saját levelezőjét nyitja meg a kitöltött levéllel.</p>
+    <p class="proto-note">A gomb megnyitja a kitöltött levelet. Az ajánlatkérést a saját levelezőjéből küldheti el.</p>
     <div class="sheet-fields">
       <label>Az Ön neve<input name="name" autocomplete="name"></label>
       <label>Iskola, település<input name="school" autocomplete="organization"></label>
@@ -362,5 +422,7 @@
 <script src="/osztalykirandulas/tervezo.js"></script>
 <script src="/osztalykirandulas/tervezo-ui.js"></script>
 <script src="/osztalykirandulas/dock.js"></script>
+<script type="module" src="/osztalykirandulas/trip.js"></script>
+<script data-local-consent-only src="/assets/consent.js"></script>
 </body>
 </html>

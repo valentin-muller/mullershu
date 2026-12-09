@@ -22,7 +22,7 @@
   function read() {
     return {
       students: val('students'), teachers: val('teachers'), age: val('age'), month: val('month'),
-      nights: val('nights'), breakfast: val('breakfast'), dinner: val('dinner'), lunch: val('lunch'),
+      nights: val('nights') || form.dataset.requestedNights, breakfast: val('breakfast'), dinner: val('dinner'), lunch: val('lunch'),
       pizza: val('pizza'), secondClass: val('secondClass')
     };
   }
@@ -37,6 +37,9 @@
     } else if (r.status === 'small') {
       html = '<div class="t-msg t-msg--warm"><strong>Kisebb csoportot is szívesen fogadunk.</strong> Hivatalosan 15 főtől számolunk osztályárat. Ennél kisebb csoportnak egyedi, kedvezményes ajánlatot küldünk, ami nem sokban tér el az osztályártól. Írja meg az időpontot és a létszámot, és a pizza-workshopot is javasoljuk hozzá.</div>';
       totalText = 'Egyedi ajánlat'; subText = '15 fő alatt';
+    } else if (r.status === 'extended') {
+      html = '<p>Három éjszakánál hosszabb útra egyedi ajánlatot készítünk.</p>';
+      totalText = 'Egyedi ajánlat'; subText = r.nights + ' éj';
     } else if (r.status === 'season') {
       html = '<div class="t-msg t-msg--warm"><strong>Ebben az időszakban egyedi ajánlatot küldünk.</strong> A kedvezményes osztálykirándulási árak 2027. április 1. és július 1., valamint szeptember 1. és november 1. között érvényesek.</div>';
       totalText = 'Egyedi ajánlat'; subText = 'időszakon kívül';

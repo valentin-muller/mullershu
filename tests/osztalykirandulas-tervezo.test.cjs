@@ -55,3 +55,9 @@ test('summary text carries the breakdown', () => {
   assert.match(s, /23 fő × 2 × 4 999 Ft = 229 954 Ft/);
   assert.match(s, /Teszt Iskola/);
 });
+
+test('long stay falls back to inquiry with the original duration', () => {
+  const result = T.calc({ students: 28, teachers: 3, nights: 5, month: 'maj' });
+  assert.equal(result.status, 'extended');
+  assert.match(T.summaryText(result), /Éjszakák: 5/);
+});
