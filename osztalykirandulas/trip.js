@@ -33,6 +33,9 @@ const teacher = teacherFlow({ invitation, entry: { attribution, campaign: { utm:
 }, onSuccess: receipt => {
   invalidate(); $('idopont').hidden = true; $('receipt').hidden = false;
   $('receipt-text').textContent = 'Az előjegyzés azonosítója ' + receipt.holdId + '. Az előleg határideje ' + deadline(receipt.expiresAt) + '.';
+  for (const link of document.querySelectorAll('.top .pill,.hero-cta .btn')) {
+    link.href = '#receipt'; link.textContent = 'Az előjegyzésem';
+  }
   $('receipt-title').focus();
 }});
 function invalidate(message = '') {
@@ -156,6 +159,16 @@ async function search() {
     if (version === id) invalidate('Most nem tudjuk ellenőrizni a szabad helyeket. Az árkalkulátorral személyre szabott ajánlatot kérhet.');
   }
 }
+$('inquiry-link').addEventListener('click', () => {
+  if (frm.checkValidity()) syncFallback();
+  else {
+    const calc = document.querySelector('[data-tervezo]');
+    if (f.pupils.value && f.pupils.validity.valid) calc.elements.students.value = f.pupils.value;
+    if (f.teachers.value && f.teachers.validity.valid) calc.elements.teachers.value = f.teachers.value;
+    document.querySelector('[data-tervezo-dialog] form').elements.dates.value = '';
+    calc.dispatchEvent(new Event('input'));
+  }
+});
 function syncFallback() {
   const calc = document.querySelector('[data-tervezo]'), q = party();
   calc.elements.students.value = q.pupils; calc.elements.teachers.value = q.teachers;
