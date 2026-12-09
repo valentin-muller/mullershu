@@ -93,6 +93,7 @@
     var f = dialog.querySelector('form');
     return {
       name: f.elements.name.value.trim(), school: f.elements.school.value.trim(), email: f.elements.email.value.trim(),
+      preferredBuilding: f.elements.preferredBuilding ? f.elements.preferredBuilding.value : '',
       phone: f.elements.phone.value.trim(), dates: f.elements.dates.value.trim(), note: f.elements.note.value.trim()
     };
   }

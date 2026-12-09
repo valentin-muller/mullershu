@@ -1,4 +1,4 @@
-import { apiOrigin } from './trip-config.js';
+import { apiOrigin, mode } from './trip-config.js';
 
 export const $ = id => document.getElementById(id);
 export const ft = n => new Intl.NumberFormat('hu-HU').format(n) + ' Ft';
@@ -18,6 +18,7 @@ export function action(label, callback, cls = 'ghost') {
   return node;
 }
 export async function api(path, { query, body, proof, parent } = {}) {
+  if (mode !== 'live' && mode !== 'fixture') throw new Error('inquiry mode');
   const url = new URL('/api/public/school-trip/' + path, apiOrigin || location.origin);
   if (query) url.search = new URLSearchParams(query);
   const headers = {};

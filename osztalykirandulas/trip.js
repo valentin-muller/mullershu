@@ -183,6 +183,9 @@ function syncFallback() {
   for (const key of ['lunch','dinner','pizza']) calc.elements[key].checked = selectedMeals[key];
   const fields = document.querySelector('[data-tervezo-dialog] form').elements;
   fields.dates.value = q.from + ' – ' + q.to + ' (' + nights + ' éj)';
+  if (f.alternative.value) fields.dates.value += '; másik időpont: ' + f.alternative.value + ' – ' + addDays(f.alternative.value, nights);
+  if (f.girls.value !== '') fields.dates.value += '; ' + f.girls.value + ' lány, ' + (q.pupils - Number(f.girls.value)) + ' fiú';
+  if (f.women.value !== '') fields.dates.value += '; női kísérő: ' + f.women.value + ', férfi kísérő: ' + (q.teachers - Number(f.women.value));
   calc.dispatchEvent(new Event('input'));
 }
 $('choose').addEventListener('click', () => {
@@ -191,8 +194,15 @@ $('choose').addEventListener('click', () => {
   teacher.open(input, quote, name + ' · ' + range(input.from, input.to) + ' · ' + input.pupils + ' diák, ' + input.teachers + ' kísérő');
 });
 document.querySelectorAll('[data-dismiss], .trip-fallback').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
-frm.addEventListener('submit', e => { e.preventDefault(); search(); });
-frm.addEventListener('input', () => { invalidate(); dateBounds(); });
+let inquiryChanged = false;
+frm.addEventListener('submit', e => {
+  e.preventDefault();
+  if (mode !== 'inquiry') { search(); return; }
+  syncFallback(); inquiryChanged = false;
+  $('hazak-cim').focus({ preventScroll: true });
+  $('hazak').scrollIntoView();
+});
+frm.addEventListener('input', () => { inquiryChanged = true; invalidate(); dateBounds(); });
 document.addEventListener('visibilitychange', checkFresh);
 window.addEventListener('pageshow', checkFresh);
 window.addEventListener('offline', () => invalidate('A kapcsolat megszakadt. Az árkalkulátor továbbra is használható.'));
@@ -218,4 +228,25 @@ if (mode === 'live' || mode === 'fixture') {
     } catch { $('invite-note').textContent = 'A meghívó most nem használható. Az iskola és az e-mail-cím később is megadható.'; }
   }
   teacher.restore(entry.verification);
+}
+
+if (mode === 'inquiry') {
+  $('idopont').hidden = false; dateBounds();
+  $('trip-heading').nextElementSibling.textContent = 'Adja meg az időpontot és a létszámot, majd válasszon a három ház közül. Az ajánlatban visszaigazoljuk, hol fér el az osztály.';
+  frm.querySelector('button').textContent = 'Megnézem a három házat';
+  $('inquiry-link').textContent = 'Előbb kiszámolom az árat';
+  document.querySelectorAll('.top .pill,.hero-cta .btn').forEach(link => {
+    link.href = '#idopont'; link.textContent = 'Időpontot választok';
+  });
+  document.querySelectorAll('#hazak .house-body').forEach((body, index) => {
+    const name = "Müller's " + (index + 1);
+    body.append(action('Erre a házra kérek ajánlatot', () => {
+      if (inquiryChanged) {
+        if (!frm.reportValidity()) return;
+        syncFallback(); inquiryChanged = false;
+      }
+      document.querySelector('[data-tervezo-dialog] form').elements.preferredBuilding.value = name;
+      document.querySelector('[data-tervezo-cta]').click();
+    }, 'btn'));
+  });
 }

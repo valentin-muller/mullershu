@@ -81,6 +81,6 @@ The school-trip article loads its own typography.css after blog/2027.css. Sora v
 
 ## 2027-es iskolai időpontválasztó
 
-A `/osztalykirandulas/` útvonal alapbeállítása ajánlatkérés. Az árkalkuláció után a pedagógus a saját levelezőjéből küldheti el a kérést. Az időpontválasztó, az ellenőrzött iskolai előjegyzés és a szülői visszajelzés helyi kipróbálásához az `npm run dev:school-trip` parancs indít szintetikus API-t. A döntés, a kapcsoló és a visszaállítás az [iskolai felület leírásában](.impeccable/osztalykirandulas-landing/2026-12-09/school-web.md) szerepel.
+A `/osztalykirandulas/` útvonal alapbeállítása ajánlatkérés. A pedagógus pontos dátumot, létszámot és házat választhat. A kalkulációval előkészített ajánlatkérést a saját levelezőjéből küldheti el. Az időpontválasztó, az ellenőrzött iskolai előjegyzés és a szülői visszajelzés helyi kipróbálásához az `npm run dev:school-trip` parancs indít szintetikus API-t. A döntés, a kapcsoló és a visszaállítás az [iskolai felület leírásában](.impeccable/osztalykirandulas-landing/2026-12-09/school-web.md) szerepel.
 
 Az `npm run test:osztalykirandulas` a kalkulációt és a kampányadatok szűrését ellenőrzi. Az `npm run test:school-trip:browser` külön helyi fixture-rel tesztel WebKitben és Chromiumban. A futtató a telepített Playwrightot vagy a `PLAYWRIGHT_MODULE` változóban megadott telepítést használja.

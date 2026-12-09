@@ -82,7 +82,38 @@ async function check(engine, engineName) {
     console.log(engineName+' PASS · code, fragment restoration, hold, parent feedback, stale/offline fallback, privacy and responsive widths');
   } finally {await browser.close();}
 }
+async function checkInquiry(engine) {
+  const b = await engine.launch();
+  try {
+    const page = await b.newPage({viewport:{width:393,height:852}});
+    const activity = [];
+    page.on('request', r => {
+      if (r.method() === 'POST' || r.url().includes('/api/public/school-trip')) activity.push(r.url());
+    });
+    await page.goto('http://127.0.0.1:8735/osztalykirandulas/');
+    await page.locator('[data-consent-decline]').click();
+    await page.locator('.hero-cta .btn').click();
+    const search = page.locator('#trip-search');
+    await search.locator('[name=from]').fill('2027-05-12');
+    await search.locator('[name=to]').fill('2027-05-14');
+    await search.locator('[name=pupils]').fill('27');
+    await search.getByRole('button', {name:'Megnézem a három házat'}).click();
+    assert.equal(await page.locator('#hazak article').count(),3);
+    await page.locator('#hazak article').nth(2).getByRole('button').click();
+    const dialog = page.locator('[data-tervezo-dialog]');
+    assert.equal(await dialog.locator('[name=preferredBuilding]').inputValue(),"Müller's 3");
+    const message = decodeURIComponent(await dialog.locator('[data-mailto]').getAttribute('href'));
+    assert.match(message,/2027-05-12 – 2027-05-14/);
+    assert.match(message,/27 diák/);
+    assert.match(message,/Választott ház: Müller's 3/);
+    assert.equal(await page.locator('#checkout').isVisible(),false);
+    assert.deepEqual(activity,[]);
+    console.log(engine.name()+' PASS default dates, house preference, manual inquiry; zero App calls');
+  } finally { await b.close(); }
+}
+const inquiryServer = spawn(process.execPath,['tests/school-trip/server.mjs'],{env:{...process.env,PORT:'8735',TRIP_TEST_MODE:'inquiry'}});
 try {
   await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('exit',code=>reject(Error('server '+code)));});
   await check(webkit,'webkit');await check(chromium,'chromium');
-} finally {server.kill();}
+  await checkInquiry(webkit);await checkInquiry(chromium);
+} finally {server.kill();inquiryServer.kill();}

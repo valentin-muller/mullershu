@@ -115,6 +115,7 @@
     L.push('');
     L.push('Osztálykirándulásra kérnék ajánlatot 2027-re.');
     L.push('');
+    if (c.preferredBuilding) L.push('Választott ház: ' + c.preferredBuilding);
     if (c.name) L.push('Kapcsolattartó: ' + c.name);
     if (c.school) L.push('Iskola: ' + c.school);
     if (c.email) L.push('E-mail: ' + c.email);
