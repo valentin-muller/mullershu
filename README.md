@@ -84,3 +84,14 @@ The school-trip article loads its own typography.css after blog/2027.css. Sora v
 A `/osztalykirandulas/` útvonal alapbeállítása ajánlatkérés. A pedagógus pontos dátumot, létszámot és házat választhat. A kalkulációval előkészített ajánlatkérést a saját levelezőjéből küldheti el. Az időpontválasztó, az ellenőrzött iskolai előjegyzés és a szülői visszajelzés helyi kipróbálásához az `npm run dev:school-trip` parancs indít szintetikus API-t. A döntés, a kapcsoló és a visszaállítás az [iskolai felület leírásában](.impeccable/osztalykirandulas-landing/2026-12-09/school-web.md) szerepel.
 
 Az `npm run test:osztalykirandulas` a kalkulációt és a kampányadatok szűrését ellenőrzi. Az `npm run test:school-trip:browser` külön helyi fixture-rel tesztel WebKitben és Chromiumban. A futtató a telepített Playwrightot vagy a `PLAYWRIGHT_MODULE` változóban megadott telepítést használja.
+
+## M2 Wellness: kereshetőség, mérés, férőhely
+
+A `/m2wellness` (záró perjel nélkül) az M2 csoportos fő oldala, csak ez kereshető. A `mullers2/valtozat/`, `mullers2-wellness/` és `mullers2-wellness/mellow/` noindex marad.
+
+- **Hozzájárulás:** a közös `assets/consent.*` tölti be a `GTM-MF6W4DVF` konténert, kizárólag elfogadás után. Elutasítás mellett az űrlap ugyanúgy működik.
+- **Események:** `m2_form_start`, `generate_lead` (csak a szerver visszaigazolása után), `m2_click_call`, `m2_click_email`. A meglévő Google-tag (`G-HLJ3B6551Z`) kapja őket az iskolai oldalak mintájára, ezért a konténert nem kell módosítani. Paraméterek: `guests`, `nights`, `campaign_*`, `link_ref`. Név, telefonszám és e-mail-cím nem kerülhet bele.
+- **Kampányforrás:** a `m2wellness/attribution.js` az `utm_*` és a `ref` jelölést, valamint a hivatkozó oldal hosztnevét olvassa ki. Nem tárolja, csak az érdeklődéssel küldi el. Ugyanez a fájl tisztítja az értékeket a szerveren. A levél tárgya szögletes zárójelben jelzi a kampányt (`[m2-b2b-logisztika]`, jelölés nélkül `[közvetlen]`), a fejléc `X-Mullers-Campaign`. Belső linken `?ref=` használható, `utm_*` nem.
+- **Férőhely:** legfeljebb 42 fő. Az űrlap és az API közös határa a `m2wellness/inquiry-fields.js` `MAX_GUESTS` értéke; ha változik, az `index.html` `max` attribútumát és a GYIK szövegét is írd át.
+
+Ellenőrzés: `npm run test:inquiry` és `npm run test:m2wellness:browser` (Chromium és WebKit). A böngészős próba a valódi API-t memóriában tartott levelekkel futtatja, és minden külső kérést leállít.

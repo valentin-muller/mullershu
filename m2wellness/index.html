@@ -3,16 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,follow">
+  <meta name="robots" content="index,follow">
   <title>Müller’s 2 · Privát wellness apartmanház Siófokon</title>
   <meta name="description" content="Béreljétek ki az egész Müller’s 2 apartmanházat a társaságotoknak. Kandallós társalgó, saját wellness és udvari merülő Siófok belvárosában.">
+  <link rel="canonical" href="https://www.mullerssiofok.hu/m2wellness">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="hu_HU">
+  <meta property="og:site_name" content="Müller's Panzió Siófok">
+  <meta property="og:title" content="Müller’s 2 · Privát wellness apartmanház Siófokon">
+  <meta property="og:description" content="Béreljétek ki az egész Müller’s 2 apartmanházat a társaságotoknak. Kandallós társalgó, saját wellness és udvari merülő Siófok belvárosában.">
+  <meta property="og:url" content="https://www.mullerssiofok.hu/m2wellness">
+  <meta property="og:image" content="https://www.mullerssiofok.hu/m2wellness/megosztas.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Meleg fénnyel megvilágított sófalak és pihenőágyak">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/logo.ico">
   <link rel="stylesheet" href="/m2wellness/privat.css">
   <link rel="stylesheet" href="/m2wellness/latvany.css">
   <link rel="stylesheet" href="/m2wellness/desktop.css">
-  <link rel="stylesheet" href="/m2wellness/asztal.css?v=2">
-
-
+  <link rel="stylesheet" href="/assets/consent.css">
+  <link rel="stylesheet" href="/m2wellness/asztal.css?v=3">
+  <script src="/assets/consent.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
@@ -30,7 +42,7 @@
   <form class="picker" id="idopont" aria-label="Érdeklődés időpontról">
     <label>Érkezés<span class="date-field"><input type="date" name="arrivalDate" required><span aria-hidden="true">Válassz napot</span></span></label>
     <label>Távozás<span class="date-field"><input type="date" name="departureDate" required><span aria-hidden="true">Válassz napot</span></span></label>
-    <label>Hányan jöttök?<span class="guests"><input type="number" name="guests" min="1" max="999" placeholder="Létszám" required></span></label>
+    <label>Hányan jöttök?<span class="guests"><input type="number" name="guests" min="1" max="42" placeholder="Létszám" required></span></label>
     <button class="action" type="submit">Érdeklődöm <span aria-hidden="true">→</span></button>
   </form>
   <noscript><p>Időpontot telefonon vagy e-mailben is egyeztethettek. <a href="#kapcsolat">Elérhetőségek</a></p></noscript>
@@ -142,7 +154,7 @@
       <summary>Mennyi a minimum és maximum létszám?</summary>
       <p>Minél többen vagytok, annál kedvezőbb lehet az egy főre jutó ár, de nálunk nincs minimumlétszám! Minden társaságnak egyedi, az igényeihez igazodó ajánlatot készítünk.</p>
       <p>Ha csak szállásra van szükségetek, például egy workshophoz vagy táborhoz, wellness nélkül is szívesen fogadunk benneteket.</p>
-      <p>A házban jelenleg <strong>legfeljebb 36 főt</strong> tudunk elszállásolni. Ha ennél is többen lennétek, másik szálláshelyeink bevonásával nagyobb csoportok elhelyezését is meg tudjuk oldani.</p>
+      <p>A házban jelenleg <strong>legfeljebb 42 főt</strong> tudunk elszállásolni. Ha ennél is többen lennétek, másik szálláshelyeink bevonásával nagyobb csoportok elhelyezését is meg tudjuk oldani.</p>
     </details>
     <details>
       <summary>Hogyan működik a foglalás?</summary>
@@ -320,6 +332,7 @@
   <a href="mailto:mullers106@gmail.com?subject=Aj%C3%A1nlatk%C3%A9r%C3%A9s%20a%20M%C3%BCller%E2%80%99s%202%20apartmanh%C3%A1zra&amp;body=Sziasztok%21%0D%0A%0D%0ASzeretn%C3%A9k%20aj%C3%A1nlatot%20k%C3%A9rni%20a%20teljes%20h%C3%A1zra.%0D%0A%C3%89rkez%C3%A9s%3A%20%0D%0AT%C3%A1voz%C3%A1s%3A%20%0D%0AL%C3%A9tsz%C3%A1m%3A%20%0D%0A%0D%0AK%C3%B6sz%C3%B6n%C3%B6m%21">mullers106@gmail.com</a>
   <a href="tel:+36204131146">+36 20 413 1146</a>
   <a href="/adatkezeles.html">Adatkezelési tájékoztató</a>
+  <a href="/cookie.html">Sütikezelési tájékoztató</a>
 </footer>
 <dialog id="stay-dates" aria-labelledby="stay-dates-title">
   <button type="button" class="close" aria-label="Dátumválasztó bezárása">×</button>
@@ -349,12 +362,13 @@
  <p class="mail-status" role="status" hidden></p>
  <p class="error" role="alert" hidden></p>
  <button class="action" type="submit">Ajánlatkérés elküldése</button>
- <a class="fallback" hidden>Előre kitöltött e-mail megnyitása</a>
+ <a class="fallback" href="mailto:mullers106@gmail.com" hidden>Előre kitöltött e-mail megnyitása</a>
  </form></div>
  <div id="success" hidden><b class="tick" aria-hidden="true">✓</b><h2 id="success-title" tabindex="-1">Köszönjük az érdeklődésed!</h2><p>Megnézzük a kért időpontot, és hamarosan telefonon vagy e-mailben jelentkezünk az ajánlattal.</p><button class="dark-btn done" type="button">Rendben</button></div>
 </dialog>
-<script src="/m2wellness/asztal.js?v=2"></script>
-<script src="/m2wellness/inquiry-fields.js?v=2"></script>
-<script src="/m2wellness/inquiry.js?v=2"></script>
+<script src="/m2wellness/asztal.js?v=3"></script>
+<script src="/m2wellness/inquiry-fields.js?v=3"></script>
+<script src="/m2wellness/attribution.js"></script>
+<script src="/m2wellness/inquiry.js?v=3"></script>
 <script src="/m2wellness/stay-dates.js"></script>
 </body></html>

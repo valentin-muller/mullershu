@@ -25,7 +25,10 @@
       /^(?:[a-z]{2,63}|xn--[a-z\d-]+)$/i.test(labels[labels.length - 1]);
   }
 
-  const fields = {isNamePart, isPhone, isEmail, phoneError};
+  const MAX_GUESTS = 42;
+  const guestsError = `A házban legfeljebb ${MAX_GUESTS} főt tudunk elszállásolni. Ha ennél is többen lennétek, hívjatok minket: +36 20 413 1146.`;
+
+  const fields = {isNamePart, isPhone, isEmail, phoneError, MAX_GUESTS, guestsError};
   if (typeof module !== 'undefined' && module.exports) module.exports = fields;
   else window.MullersInquiryFields = fields;
 }());

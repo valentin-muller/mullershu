@@ -659,3 +659,29 @@
   #stay-dates button:not(:disabled):not([aria-pressed="true"]):hover { background: var(--paper-deep); }
 }
 #phone-format { font-size: .8125rem; color: #5f574b; font-weight: 450; }
+
+/* Shared consent banner in this page's type and colours, kept clear of the date form and the floating offer button. */
+.consent-banner { font-family: inherit; color: var(--ink); background: var(--paper-light); border-color: var(--rule); }
+.consent-banner__text a { color: inherit; }
+.consent-btn { min-height: 44px; color: var(--ink); background: transparent; border-color: var(--ink); }
+.consent-btn--primary { color: white; background: var(--ink); }
+@media (max-width: 1180px) {
+  .consent-banner { bottom: calc(clamp(18px, 2.2vw, 36px) + 64px); }
+}
+@media (max-width: 760px) {
+  .consent-banner { left: 12px; right: 12px; bottom: 68px; padding: 12px 14px; border-radius: 16px; }
+  body:where(:has(.offer-dock[hidden])) .consent-banner { bottom: 12px; }
+  .consent-banner__inner { gap: 8px; }
+  .consent-banner__text { font-size: 13px; line-height: 1.4; }
+  .consent-btn { flex: 1; padding: 6px 12px; font-size: 14px; }
+}
+/* Except on large screens it sits over the photographs until the date form has scrolled away. */
+@supports (bottom: anchor(top)) {
+  @media (min-width: 1181px) and (max-height: 800px) {
+    body:not(.date-form-passed) .consent-banner { left: auto; right: 4.4vw; }
+  }
+  @media (max-width: 1180px), (max-height: 800px) {
+    .picker { anchor-name: --date-form; }
+    body:not(.date-form-passed) .consent-banner { position: absolute; bottom: calc(anchor(--date-form top) + 10px); }
+  }
+}
