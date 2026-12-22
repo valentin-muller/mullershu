@@ -107,7 +107,7 @@ async function check(engine, name) {
     await page.close();
 
     // The open banner covers neither the heading, the date form nor the floating button.
-    for (const size of [[375, 553], [390, 664], [402, 714], [820, 1106], [1366, 650], [1440, 900]]) {
+    for (const size of [[375, 553], [390, 664], [402, 714], [820, 1106], [1181, 650], [1366, 650], [1440, 900]]) {
       page = await visit(browser, '', size);
       const box = selector => page.locator(selector).boundingBox();
       const clear = async (other, when) => {
