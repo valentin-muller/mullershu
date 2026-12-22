@@ -228,6 +228,7 @@ main {
 }
 
 .hero {
+  --home-hero: url("/images/opt/mullers1/mullers1-building-1920.webp");
   min-height: calc(100vh - 80px);
   min-height: calc(100svh - 80px);
   display: grid;
@@ -236,7 +237,7 @@ main {
   align-items: center;
   background:
     linear-gradient(135deg, rgba(11, 43, 74, 0.7), rgba(21, 95, 138, 0.4)),
-    url("images/mullers1/mullers1-building.png") center/cover no-repeat;
+    var(--home-hero) center/cover no-repeat;
   color: var(--white);
   position: relative;
 }
@@ -2413,5 +2414,11 @@ body.blog-post {
   .widget-stats {
     font-size: 0.82rem;
     gap: 0.35rem 0.85rem;
+  }
+}
+
+@media (max-width: 759px) {
+  .hero {
+    --home-hero: url("/images/opt/mullers1/mullers1-building-1280.webp");
   }
 }
