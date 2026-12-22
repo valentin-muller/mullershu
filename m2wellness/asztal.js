@@ -38,6 +38,7 @@ if ('IntersectionObserver' in window) {
     const drop = dateOfferMeasured && !arrivingBelowOffer && !dateOfferPassed && passed && mobile.matches;
     if (passed) arrivingBelowOffer = false;
     dateOfferPassed = passed;
+    document.body.classList.toggle('date-form-passed', passed);
     dateOfferMeasured = true;
     updateOfferDock(drop);
   }

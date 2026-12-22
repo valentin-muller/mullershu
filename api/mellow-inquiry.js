@@ -2,7 +2,8 @@
 
 const {createHmac, timingSafeEqual, randomUUID} = require('node:crypto');
 const nodemailer = require('nodemailer');
-const {isNamePart, isPhone, isEmail, phoneError} = require('../m2wellness/inquiry-fields.js');
+const {isNamePart, isPhone, isEmail, phoneError, MAX_GUESTS, guestsError} = require('../m2wellness/inquiry-fields.js');
+const {cleanAttribution} = require('../m2wellness/attribution.js');
 const MAILBOX = 'mullers106@gmail.com';
 const ORIGINS = new Set([
   'https://www.mullerssiofok.hu', 'https://mullerssiofok.hu',
@@ -52,6 +53,7 @@ function validateInquiry(body, now) {
     if (!safeText(values.email) || values.email.length > 254 || !/^[^\s@<>(),;:\\"]+@[^\s@<>(),;:\\"]+\.[^\s@<>(),;:\\"]+$/.test(values.email)) errors.email = 'Adjátok meg az e-mail-címet.';
   }
   if (!Number.isSafeInteger(body.guests) || body.guests < 1 || body.guests > 999) errors.guests = 'Adjátok meg az érkezők számát egész számmal.';
+  else if (privateHouse && body.guests > MAX_GUESTS) errors.guests = guestsError;
   const arrival = dateOf(body.arrivalDate);
   const departure = dateOf(body.departureDate);
   const today = todayKey(now);
@@ -59,15 +61,26 @@ function validateInquiry(body, now) {
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 12, 0)).toISOString().slice(0, 10);
   if (!arrival || !departure || body.arrivalDate < today || body.departureDate > last || departure <= arrival) errors.dates = 'Válasszatok érvényes érkezési és távozási dátumot.';
   if ((!privateHouse && body.source !== 'mullers2-mellow') || typeof body.requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)) errors.form = 'Nyissátok meg újra az adatlapot.';
-  return {errors, values:{...values, guests:body.guests, arrivalDate:body.arrivalDate, departureDate:body.departureDate, requestId:body.requestId}};
+  return {errors, values:{...values, guests:body.guests, arrivalDate:body.arrivalDate, departureDate:body.departureDate, requestId:body.requestId, attribution:cleanAttribution(body.attribution)}};
+}
+// Tells the team which campaign, link or site brought the inquiry; without any trace it is a direct visit.
+function campaignLines({source, medium, campaign, content, term, ref, referrer}) {
+  if (!(source || medium || campaign || content || term || ref || referrer)) return ['Kampány: nincs (közvetlen)'];
+  return [`Kampány: ${campaign || 'nincs'}`,
+    ...(source || medium ? [`Forrás / csatorna: ${source || '–'} / ${medium || '–'}`] : []),
+    ...(content ? [`Tartalom: ${content}`] : []), ...(term ? [`Kulcsszó: ${term}`] : []),
+    ...(ref ? [`Belső hivatkozás: ${ref}`] : []), ...(referrer ? [`Hivatkozó oldal: ${referrer}`] : [])];
 }
 function makeMail(values) {
+  const attribution = values.attribution || {};
+  const tag = attribution.campaign || attribution.ref || attribution.source || attribution.referrer || 'közvetlen';
   const format = key => new Intl.DateTimeFormat('hu-HU', {timeZone:'UTC', year:'numeric', month:'long', day:'numeric'}).format(dateOf(key));
   const nights = (dateOf(values.departureDate) - dateOf(values.arrivalDate)) / DAY;
   return {
     from:{name:"Müller's 2 – webes érdeklődés", address:MAILBOX}, to:MAILBOX,
     replyTo:{name:values.fullName, address:values.email},
-    subject:`Müller's 2 ${values.intent === 'offer' ? 'ajánlatkérés' : 'érdeklődés'} – ${values.arrivalDate} → ${values.departureDate} – ${values.guests} fő`,
+    subject:`Müller's 2 ${values.intent === 'offer' ? 'ajánlatkérés' : 'érdeklődés'} – ${values.arrivalDate} → ${values.departureDate} – ${values.guests} fő [${tag}]`,
+    headers:{'X-Mullers-Campaign':attribution.campaign || 'direct'},
     messageId:`<mellow-${values.requestId}@mullerssiofok.hu>`,
     text:["Új érdeklődés a Müller's 2 weboldaláról.", '',
       `Érkezés: ${format(values.arrivalDate)}`, `Távozás: ${format(values.departureDate)}`,
@@ -75,7 +88,8 @@ function makeMail(values) {
       `Teljes név: ${values.fullName}`, ...(values.address ? [`Lakcím: ${values.address}`] : []),
       `Telefonszám: ${values.phone}`, `E-mail-cím: ${values.email}`, '',
       'Ez érdeklődés, nem végleges foglalás. Az időpont és a részletek manuális egyeztetésre várnak.',
-      'A levélre válaszolva közvetlenül a vendéget éritek el.', `Azonosító: ${values.requestId}`].join('\n'),
+      'A levélre válaszolva közvetlenül a vendéget éritek el.', '',
+      ...campaignLines(attribution), '', `Azonosító: ${values.requestId}`].join('\n'),
     disableFileAccess:true, disableUrlAccess:true
   };
 }

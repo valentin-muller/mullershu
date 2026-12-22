@@ -12,8 +12,11 @@
   const status = details.querySelector('.mail-status');
   const arrival = picker.elements.arrivalDate;
   const departure = picker.elements.departureDate;
+  const guests = picker.elements.guests;
   const endpoint = '/api/mellow-inquiry';
   const fields = window.MullersInquiryFields;
+  // Campaign labels are optional: the inquiry must work even if that script is blocked.
+  const {attribution = {}, track = () => {}} = window.MullersAttribution || {};
   const validators = {
     familyName: [fields.isNamePart, 'Adj meg érvényes vezetéknevet.'],
     givenName: [fields.isNamePart, 'Adj meg érvényes keresztnevet.'],
@@ -26,6 +29,7 @@
   let pending = false;
   let lastPayload;
   let requestId;
+  let preparedEmail;
 
   const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Budapest'}).format(new Date());
   const first = new Date(today + 'T00:00:00Z');
@@ -42,6 +46,12 @@
   }
   updateDeparture();
   arrival.addEventListener('input', updateDeparture);
+  guests.addEventListener('input', () => {
+    guests.setCustomValidity(guests.validity.rangeOverflow ? fields.guestsError : '');
+  });
+  function stay(from, to, count) {
+    return {guests:Number(count), nights:(Date.parse(to) - Date.parse(from)) / day};
+  }
 
   function showMessage(element, text) {
     element.textContent = text;
@@ -49,7 +59,7 @@
   }
   function resetFallback() {
     fallback.hidden = true;
-    fallback.removeAttribute('href');
+    preparedEmail = null;
     showMessage(error, '');
   }
   function validate(input) {
@@ -90,13 +100,14 @@
     prepareSession();
     const fmt = new Intl.DateTimeFormat('hu-HU', {dateStyle:'medium', timeZone:'UTC'});
     dialog.querySelector('.summary').textContent = fmt.format(arrival.valueAsDate) + ' – ' +
-      fmt.format(departure.valueAsDate) + ' · ' + picker.elements.guests.value + ' fő';
+      fmt.format(departure.valueAsDate) + ' · ' + guests.value + ' fő';
     resetFallback();
     updateChannel();
     contact.hidden = false;
     success.hidden = true;
     dialog.setAttribute('aria-labelledby', 'dialog-title');
     dialog.showModal();
+    track('m2_form_start', stay(arrival.value, departure.value, guests.value));
     details.elements.familyName.focus();
   });
   close.addEventListener('click', () => dialog.close());
@@ -107,12 +118,21 @@
   function offerEmail(data) {
     const body = ['Sziasztok!', '', 'Szeretnék ajánlatot kérni a teljes Müller’s 2 apartmanházra.',
       '', 'Érkezés: ' + data.arrivalDate, 'Távozás: ' + data.departureDate, 'Létszám: ' + data.guests + ' fő',
-      '', 'Név: ' + data.familyName + ' ' + data.givenName, 'Telefonszám: ' + data.phone, 'E-mail: ' + data.email].join('\r\n');
-    fallback.href = 'mailto:mullers106@gmail.com?subject=' + encodeURIComponent('Müller’s 2 – ajánlatkérés') +
+      '', 'Név: ' + data.familyName + ' ' + data.givenName, 'Telefonszám: ' + data.phone, 'E-mail: ' + data.email,
+      '', 'Hivatkozás: ' + (attribution.campaign || attribution.ref || '–')].join('\r\n');
+    preparedEmail = 'mailto:mullers106@gmail.com?subject=' + encodeURIComponent('Müller’s 2 – ajánlatkérés') +
       '&body=' + encodeURIComponent(body);
     fallback.hidden = false;
     fallback.focus();
   }
+  // The prepared letter holds the guest's contact details, so it never enters the DOM that Clarity records.
+  fallback.addEventListener('click', event => {
+    if (!preparedEmail) return;
+    event.preventDefault();
+    const letter = document.createElement('a');
+    letter.href = preparedEmail;
+    letter.click();
+  });
   details.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending) return;
@@ -142,7 +162,7 @@
       const wait = config.ready - Date.now();
       if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
       const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...data, requestId, token:config.token}), signal:AbortSignal.timeout(25000)});
+        body:JSON.stringify({...data, attribution, requestId, token:config.token}), signal:AbortSignal.timeout(25000)});
       const result = await response.json();
       if (!response.ok || result.inquiryId !== requestId) {
         if (response.status === 400) session = null;
@@ -151,6 +171,7 @@
         if (response.status !== 422) offerEmail(data);
         return;
       }
+      track('generate_lead', {form:'m2wellness', ...stay(data.arrivalDate, data.departureDate, data.guests)});
       contact.hidden = true;
       success.hidden = false;
       dialog.setAttribute('aria-labelledby', 'success-title');

@@ -1,0 +1,133 @@
+// No real letter and no real analytics hit: the transport is in memory and every outside request is stopped.
+// Set PLAYWRIGHT_MODULE to the installed Playwright module.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { origin, reset, sent, server } from './server.mjs';
+const require = createRequire(import.meta.url);
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const PRIVATE = ['Teszt', 'Vendég', '7654321', 'teszt@example.com'];
+const day = days => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+const events = page => page.evaluate(() => (window.dataLayer || []).filter(entry => entry[0] === 'event').map(entry => ({name:entry[1], ...entry[2]})));
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+async function visit(browser, query = '', width = 390) {
+  const page = await browser.newPage({viewport:{width, height:width === 375 ? 553 : 664}, hasTouch:true, isMobile:true, locale:'hu-HU'});
+  page.outside = [];
+  page.failures = [];
+  page.on('pageerror', error => page.failures.push(error.message));
+  await page.route(url => !url.href.startsWith(origin), route => { page.outside.push(route.request().url()); return route.abort(); });
+  // Letters open through a detached link, so the test records the link instead of starting a mail app.
+  await page.addInitScript(() => {
+    window.letters = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { this.protocol === 'mailto:' ? window.letters.push(this.href) : click.call(this); };
+  });
+  await page.goto(origin + '/m2wellness' + query);
+  return page;
+}
+async function fill(page, guests = 14) {
+  await page.locator('#idopont [name=arrivalDate]').fill(day(30));
+  await page.locator('#idopont [name=departureDate]').fill(day(32));
+  await page.locator('#idopont [name=guests]').fill(String(guests));
+  await page.locator('#idopont button').click();
+}
+async function submit(page) {
+  for (const [name, value] of Object.entries({familyName:'Teszt', givenName:'Vendég', phone:'+36307654321', email:'teszt@example.com'})) await page.locator(`#details [name=${name}]`).fill(value);
+  await page.locator('#details [type=submit]').click();
+}
+const gtm = page => page.outside.filter(url => url.includes('googletagmanager.com'));
+
+async function check(engine, name) {
+  const browser = await engine.launch();
+  try {
+    for (const group of ['disztribucio', 'uzleti', 'muszaki', 'logisztika', '']) {
+      reset();
+      const page = await visit(browser, group && `?utm_source=mullers&utm_medium=email&utm_campaign=m2-b2b-${group}&fbclid=secret`);
+      assert.deepEqual(gtm(page), [], 'no measurement before the choice');
+      await page.locator('[data-consent-accept]').click();
+      await fill(page);
+      const posted = page.waitForRequest(request => request.method() === 'POST');
+      await submit(page);
+      const expected = group ? {source:'mullers', medium:'email', campaign:'m2-b2b-' + group} : {};
+      assert.deepEqual((await posted).postDataJSON().attribution, expected);
+      await page.locator('#success').waitFor();
+      assert.equal(sent().length, 1);
+      assert.ok(sent()[0].subject.endsWith(group ? `[m2-b2b-${group}]` : '[közvetlen]'), sent()[0].subject);
+      assert.ok(sent()[0].text.includes(group ? `Kampány: m2-b2b-${group}` : 'Kampány: nincs (közvetlen)'));
+      const recorded = await events(page);
+      assert.deepEqual(recorded.map(event => event.name), ['m2_form_start', 'generate_lead']);
+      assert.equal(recorded[1].guests, 14);
+      assert.equal(recorded[1].nights, 2);
+      assert.equal(recorded[1].campaign_name, expected.campaign);
+      assert.equal(gtm(page).length, 1);
+      for (const secret of PRIVATE) assert.ok(!JSON.stringify(recorded).includes(secret), secret);
+      assert.deepEqual(page.failures, []);
+      await page.close();
+    }
+
+    // Declined: no container, no events, and the inquiry still arrives.
+    reset();
+    let page = await visit(browser, '?ref=mullers2');
+    await page.locator('[data-consent-decline]').click();
+    await fill(page);
+    await submit(page);
+    await page.locator('#success').waitFor();
+    assert.ok(sent()[0].subject.endsWith('[mullers2]'));
+    assert.deepEqual(gtm(page), []);
+    assert.deepEqual(await events(page), []);
+    await page.close();
+
+    // Sending switched off: the prepared letter carries the campaign and never appears in the page.
+    reset({enabled:false});
+    page = await visit(browser, '?utm_campaign=m2-b2b-logisztika');
+    await page.locator('[data-consent-accept]').click();
+    await fill(page);
+    await submit(page);
+    const fallback = page.locator('.fallback');
+    await fallback.waitFor();
+    const markup = await page.content();
+    for (const secret of PRIVATE) assert.ok(!markup.includes(encodeURIComponent(secret)) && !markup.includes('=' + secret), secret);
+    await fallback.click();
+    const [letter] = await page.evaluate(() => window.letters);
+    assert.match(decodeURIComponent(letter), /E-mail: teszt@example\.com\r\n\r\nHivatkozás: m2-b2b-logisztika$/);
+    assert.deepEqual((await events(page)).map(event => event.name), ['m2_form_start', 'm2_click_email']);
+    assert.equal(sent().length, 0);
+    await page.close();
+
+    // Call clicks are counted without the number; a group over the limit hears what to do.
+    page = await visit(browser);
+    await page.locator('[data-consent-accept]').click();
+    await page.evaluate(() => { const link = document.querySelector('.ending-actions [href^="tel:"]'); link.addEventListener('click', event => event.preventDefault()); link.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true})); });
+    assert.deepEqual(await events(page), [{name:'m2_click_call', send_to:'G-HLJ3B6551Z'}]);
+    await fill(page, 43);
+    assert.equal(await page.locator('#inquiry').evaluate(dialog => dialog.open), false);
+    assert.match(await page.locator('#idopont [name=guests]').evaluate(input => input.validationMessage), /legfeljebb 42 főt/);
+    await fill(page, 42);
+    assert.equal(await page.locator('#inquiry').evaluate(dialog => dialog.open), true);
+    await page.close();
+
+    // The open banner covers neither the date form nor the floating button.
+    for (const width of [375, 390]) {
+      page = await visit(browser, '', width);
+      const banner = page.locator('#consent-banner');
+      await banner.waitFor();
+      const heading = await page.locator('#title').boundingBox();
+      assert.ok(!overlaps(await banner.boundingBox(), heading), `${width}: heading`);
+      assert.ok(!overlaps(await banner.boundingBox(), await page.locator('#idopont').boundingBox()), `${width}: date form`);
+      await page.locator('#tudnivalok').evaluate(element => element.scrollIntoView({block:'start', behavior:'instant'}));
+      const dock = page.locator('.fixed-offer');
+      await dock.waitFor();
+      await page.waitForTimeout(700);
+      assert.ok(!overlaps(await banner.boundingBox(), await dock.boundingBox()), `${width}: floating button`);
+      await page.evaluate(() => window.scrollTo({top:document.body.scrollHeight, behavior:'instant'}));
+      await page.waitForTimeout(300);
+      assert.ok((await banner.boundingBox()).y > 0, `${width}: still offered at the end`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.close();
+    }
+    console.log(name + ': ok');
+  } finally { await browser.close(); }
+}
+await new Promise(resolve => server.listen(8003, '127.0.0.1', resolve));
+try { await check(chromium, 'Chromium'); await check(webkit, 'WebKit'); }
+finally { server.close(); server.closeAllConnections(); }
