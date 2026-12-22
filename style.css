@@ -2416,9 +2416,3 @@ body.blog-post {
     gap: 0.35rem 0.85rem;
   }
 }
-
-@media (max-width: 759px) {
-  .hero {
-    --home-hero: url("/images/opt/mullers1/mullers1-building-1280.webp");
-  }
-}
