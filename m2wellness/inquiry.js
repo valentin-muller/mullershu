@@ -107,8 +107,8 @@
     success.hidden = true;
     dialog.setAttribute('aria-labelledby', 'dialog-title');
     dialog.showModal();
-    track('m2_form_start', stay(arrival.value, departure.value, guests.value));
     details.elements.familyName.focus();
+    track('m2_form_start', stay(arrival.value, departure.value, guests.value));
   });
   close.addEventListener('click', () => dialog.close());
   dialog.querySelector('.done').addEventListener('click', () => dialog.close());
@@ -171,7 +171,6 @@
         if (response.status !== 422) offerEmail(data);
         return;
       }
-      track('generate_lead', {form:'m2wellness', ...stay(data.arrivalDate, data.departureDate, data.guests)});
       contact.hidden = true;
       success.hidden = false;
       dialog.setAttribute('aria-labelledby', 'success-title');
@@ -183,6 +182,7 @@
       dialog.querySelector('.summary').textContent = '';
       lastPayload = null;
       requestId = null;
+      track('generate_lead', {form:'m2wellness', ...stay(data.arrivalDate, data.departureDate, data.guests)});
     } catch {
       showMessage(error, 'A küldést nem sikerült megerősíteni. Próbáld újra, vagy küldd el az ajánlatkérést e-mailben.');
       offerEmail(data);

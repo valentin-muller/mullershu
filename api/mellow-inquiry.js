@@ -73,14 +73,14 @@ function campaignLines({source, medium, campaign, content, term, ref, referrer})
 }
 function makeMail(values) {
   const attribution = values.attribution || {};
-  const tag = attribution.campaign || attribution.ref || attribution.source || attribution.referrer || 'közvetlen';
+  const tag = attribution.campaign || attribution.ref || attribution.source || attribution.referrer;
   const format = key => new Intl.DateTimeFormat('hu-HU', {timeZone:'UTC', year:'numeric', month:'long', day:'numeric'}).format(dateOf(key));
   const nights = (dateOf(values.departureDate) - dateOf(values.arrivalDate)) / DAY;
   return {
     from:{name:"Müller's 2 – webes érdeklődés", address:MAILBOX}, to:MAILBOX,
     replyTo:{name:values.fullName, address:values.email},
-    subject:`Müller's 2 ${values.intent === 'offer' ? 'ajánlatkérés' : 'érdeklődés'} – ${values.arrivalDate} → ${values.departureDate} – ${values.guests} fő [${tag}]`,
-    headers:{'X-Mullers-Campaign':attribution.campaign || 'direct'},
+    subject:`Müller's 2 ${values.intent === 'offer' ? 'ajánlatkérés' : 'érdeklődés'} – ${values.arrivalDate} → ${values.departureDate} – ${values.guests} fő [${tag || 'közvetlen'}]`,
+    headers:{'X-Mullers-Campaign':tag || 'direct'},
     messageId:`<mellow-${values.requestId}@mullerssiofok.hu>`,
     text:["Új érdeklődés a Müller's 2 weboldaláról.", '',
       `Érkezés: ${format(values.arrivalDate)}`, `Távozás: ${format(values.departureDate)}`,

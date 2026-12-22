@@ -57,8 +57,10 @@
       if (attribution[key]) parameters[parameter] = attribution[key];
     }
     window.dataLayer = window.dataLayer || [];
-    // The Google tag reads commands as an arguments object, not as an array.
-    (function () { window.dataLayer.push(arguments); })('event', name, parameters);
+    try {
+      // The Google tag reads commands as an arguments object, not as an array.
+      (function () { window.dataLayer.push(arguments); })('event', name, parameters);
+    } catch { /* A fault in the measuring code must not disturb the inquiry. */ }
   }
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');

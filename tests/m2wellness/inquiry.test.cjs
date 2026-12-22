@@ -38,6 +38,7 @@ test('an untagged visit is marked direct; a known link or site is not called dir
   assert.match(direct.text, /Kampány: nincs \(közvetlen\)/);
   const internal = mailFor({ref:'mullers2'});
   assert.ok(internal.subject.endsWith('[mullers2]'));
+  assert.equal(internal.headers['X-Mullers-Campaign'], 'mullers2');
   assert.match(internal.text, /Kampány: nincs\nBelső hivatkozás: mullers2/);
   assert.ok(mailFor({referrer:'www.google.com'}).subject.endsWith('[www.google.com]'));
 });

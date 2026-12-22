@@ -10,8 +10,8 @@ const day = days => new Date(Date.now() + days * 86400000).toISOString().slice(0
 const events = page => page.evaluate(() => (window.dataLayer || []).filter(entry => entry[0] === 'event').map(entry => ({name:entry[1], ...entry[2]})));
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-async function visit(browser, query = '', width = 390) {
-  const page = await browser.newPage({viewport:{width, height:width === 375 ? 553 : 664}, hasTouch:true, isMobile:true, locale:'hu-HU'});
+async function visit(browser, query = '', [width, height] = [390, 664]) {
+  const page = await browser.newPage({viewport:{width, height}, hasTouch:width < 1000, isMobile:width < 1000, locale:'hu-HU'});
   page.outside = [];
   page.failures = [];
   page.on('pageerror', error => page.failures.push(error.message));
@@ -106,22 +106,24 @@ async function check(engine, name) {
     assert.equal(await page.locator('#inquiry').evaluate(dialog => dialog.open), true);
     await page.close();
 
-    // The open banner covers neither the date form nor the floating button.
-    for (const width of [375, 390]) {
-      page = await visit(browser, '', width);
-      const banner = page.locator('#consent-banner');
-      await banner.waitFor();
-      const heading = await page.locator('#title').boundingBox();
-      assert.ok(!overlaps(await banner.boundingBox(), heading), `${width}: heading`);
-      assert.ok(!overlaps(await banner.boundingBox(), await page.locator('#idopont').boundingBox()), `${width}: date form`);
-      await page.locator('#tudnivalok').evaluate(element => element.scrollIntoView({block:'start', behavior:'instant'}));
-      const dock = page.locator('.fixed-offer');
-      await dock.waitFor();
-      await page.waitForTimeout(700);
-      assert.ok(!overlaps(await banner.boundingBox(), await dock.boundingBox()), `${width}: floating button`);
-      await page.evaluate(() => window.scrollTo({top:document.body.scrollHeight, behavior:'instant'}));
+    // The open banner covers neither the heading, the date form nor the floating button.
+    for (const size of [[375, 553], [390, 664], [402, 714], [820, 1106], [1366, 650], [1440, 900]]) {
+      page = await visit(browser, '', size);
+      const box = selector => page.locator(selector).boundingBox();
+      const clear = async (other, when) => {
+        const banner = await box('#consent-banner');
+        assert.ok(banner.y >= 0 && banner.y + banner.height <= size[1], `${size} ${when}: banner is on screen ${JSON.stringify(banner)}`);
+        for (const selector of other) assert.ok(!overlaps(banner, await box(selector)), `${size} ${when}: banner covers ${selector}`);
+      };
       await page.waitForTimeout(300);
-      assert.ok((await banner.boundingBox()).y > 0, `${width}: still offered at the end`);
+      await clear(size[0] > 760 ? ['#title', '.intro p', '#idopont', '.fixed-offer'] : ['#title', '.intro p', '#idopont'], 'first screen');
+      await page.locator('#tudnivalok').evaluate(element => element.scrollIntoView({block:'start', behavior:'instant'}));
+      await page.locator('.fixed-offer').waitFor();
+      await page.waitForTimeout(700);
+      await clear(['.fixed-offer'], 'further down');
+      await page.locator('.ending-actions').evaluate(element => element.scrollIntoView({block:'start', behavior:'instant'}));
+      await page.waitForTimeout(300);
+      await clear([], 'closing section');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.close();
     }

@@ -12,6 +12,9 @@ const make = GMAIL_APP_PASSWORD => inquiry.createHandler({env:{GMAIL_APP_PASSWOR
   transportFactory:() => ({sendMail:async mail => { mails.push(mail); return {accepted:[mail.to]}; }})});
 let handler = make('abcdefghijklmnop');
 
+// Opened by hand, the page must not send local visits to the real analytics account.
+const standalone = process.argv[1] === fileURLToPath(import.meta.url);
+
 export const origin = 'http://127.0.0.1:8003';
 export const sent = () => mails;
 // A fresh handler also resets the per-visitor sending limit.
@@ -29,10 +32,11 @@ export const server = http.createServer(async (req, res) => {
   if (file !== root && !file.startsWith(root + path.sep)) return res.writeHead(403).end();
   for (const candidate of path.extname(file) ? [file] : [path.join(file, 'index.html')]) {
     try {
-      const body = await readFile(candidate);
+      let body = await readFile(candidate);
+      if (standalone && pathname === '/assets/consent.js') body = body.toString().replace('https://www.googletagmanager.com/', '/stopped-measurement/');
       return res.writeHead(200, {'Content-Type':TYPES[path.extname(candidate)] || 'application/octet-stream'}).end(body);
     } catch { /* Falls through to 404. */ }
   }
   res.writeHead(404).end();
 });
-if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(8003, '127.0.0.1', () => console.log(origin + '/m2wellness'));
+if (standalone) server.listen(8003, '127.0.0.1', () => console.log(origin + '/m2wellness'));
