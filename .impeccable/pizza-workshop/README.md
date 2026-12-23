@@ -1,5 +1,9 @@
 # Pizza workshop
 
+## 2026-12-23, second round: a general page
+
+Owner: people outside our houses should find it too, so it should be about the pizza workshop and not only classes; do not push the message for parents; ask in the request whether they stay with us. The same day he set the outside prices, the indoor option for rain and the gluten-free dough with its warning. Same look, new wording, one form. Current rules: [DESIGN.md](DESIGN.md). This supersedes the class-only wording, the struck-through 8 990 Ft and the separate parents' section below.
+
 ## 2026-12-23: email look merged into the page
 
 Owner: the campaign email was visually better than the page; merge the two, make the page more convincing, put a conversion button at the bottom, new ideas welcome. Two independent reviews (Opus 5.6, Astra 6.3) and the decisions are in `~/Operations/streams/marketing/pizza-workshop-2026-12-23/README.md`. Current design: [DESIGN.md](DESIGN.md).

@@ -1,54 +1,93 @@
 /* Pizza-workshop: az időpontkérő levél és a szülői üzenet segédje.
  * Semmit nem küld és nem tárol: a látogató saját levelezőjét nyitja meg, vagy szöveget másol.
- * Az árak ugyanazok, mint az osztálykirándulás kalkulátorában (tests/pizza-workshop.test.cjs ellenőrzi). */
+ * Az itt megszállók ára ugyanaz, mint az osztálykirándulás kalkulátorában (tests/pizza-workshop.test.cjs ellenőrzi). */
 (function (root) {
   'use strict';
 
   var MAIL = 'mullers106@gmail.com';
-  var PRICES = { young: 4999, older: 6990, adult: 6990, minClass: 15 };
+  // guest: nálunk száll meg; classOut: osztály, amely máshol száll meg; out: más külsős csoport (külön gyerekár nincs)
+  var PRICES = {
+    guest: { young: 4999, older: 6990 },
+    classOut: { young: 5999, older: 7990 },
+    out: { older: 8990 }
+  };
+  var GROUPS = {
+    'class': { text: 'osztály', subject: 'osztály', who: 'Iskola neve' },
+    company: { text: 'cég', subject: 'cég', who: 'Cég neve' },
+    family: { text: 'család, barátok', subject: 'társaság', who: 'Kapcsolattartó neve' }
+  };
+  var STAYS = {
+    booked: { text: 'már foglaltunk Önöknél', subject: 'már foglaltunk' },
+    lodging: { text: 'szállást is kérünk', subject: 'szállással együtt' },
+    none: { text: 'nem Önöknél szállunk meg, csak a workshopra jönnénk', subject: 'szállás nélkül' }
+  };
 
   function count(value, max) {
-    var n = parseInt(value, 10);
+    var n = Math.floor(Number(value));
     return isFinite(n) && n > 0 ? Math.min(n, max) : 0;
   }
   function ft(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft'; }
 
+  function tier(input) {
+    if (input.stay === 'booked' || input.stay === 'lodging') return 'guest';
+    if (input.stay !== 'none' || !GROUPS[input.group]) return '';
+    return input.group === 'class' ? 'classOut' : 'out';
+  }
+  // Mely létszámmezők látszanak, és mi a nevük. Csak a látható mező számít bele az árba.
+  function fields(input) {
+    if (input.group === 'class') return { young: 'Diákok 14 év alatt', older: 'Diákok 14 évtől', adults: 'Kísérők' };
+    if (tier(input) === 'out') return { older: 'Létszám' };
+    return { young: '14 év alatt', older: '14 évtől' };
+  }
+
   function calc(input) {
-    var r = { young: count(input.young, 999), older: count(input.older, 999), adults: count(input.adults, 999) };
+    var shown = fields(input), r = { tier: tier(input), parts: [], total: 0 };
+    ['young', 'older', 'adults'].forEach(function (name) { r[name] = shown[name] ? count(input[name], 999) : 0; });
     r.people = r.young + r.older + r.adults;
-    r.total = r.young * PRICES.young + r.older * PRICES.older + r.adults * PRICES.adult;
-    r.status = r.people === 0 ? 'empty' : r.people < PRICES.minClass ? 'small' : 'ok';
-    var full = r.older + r.adults;
-    r.parts = [];
-    if (r.young) r.parts.push(r.young + ' fő × ' + ft(PRICES.young));
-    if (full) r.parts.push(full + ' fő × ' + ft(PRICES.older));
+    r.status = r.people && r.tier ? 'ok' : 'empty';
+    if (r.status === 'empty') return r;
+    var price = PRICES[r.tier], full = r.older + r.adults;
+    if (r.young) r.parts.push(r.young + ' fő × ' + ft(price.young));
+    if (full) r.parts.push(full + ' fő × ' + ft(price.older));
+    r.total = (r.young ? r.young * price.young : 0) + full * price.older;
     return r;
   }
 
   function line(value) { return String(value || '').replace(/\s+/g, ' ').trim(); }
   function letter(input) {
-    var r = calc(input);
-    var who = function (n) { return n ? n + ' fő' : ''; };
+    var r = calc(input), shown = fields(input), group = GROUPS[input.group], stay = STAYS[input.stay];
     var rows = [
       "Kedves Müller's Csapat!", '',
       'Pizza-workshopra kérnék időpontot és ajánlatot.', '',
-      'Iskola neve: ' + line(input.school),
-      'Lehetséges időpontok: ' + line(input.dates),
-      'Diákok 14 év alatt: ' + who(r.young),
-      'Diákok 14 évtől: ' + who(r.older),
-      'Kísérők: ' + who(r.adults),
-      'Ételallergia, különleges étrend: '
+      group ? 'Csoport: ' + group.text : 'Csoport (osztály, cég, család vagy barátok): ',
+      stay ? 'Szállás: ' + stay.text : 'Szállás (már foglaltunk Önöknél, szállást is kérünk, vagy csak a workshopra jönnénk): ',
+      (group ? group.who : 'Iskola, cég vagy kapcsolattartó neve') + ': ' + line(input.who),
+      'Lehetséges időpontok: ' + line(input.dates)
     ];
+    ['young', 'older', 'adults'].forEach(function (name) {
+      if (shown[name]) rows.push(shown[name] + ': ' + (r[name] ? r[name] + ' fő' : ''));
+    });
+    rows.push('Ételallergia, gluténmentes tészta, különleges étrend: ');
     if (r.status === 'ok') rows.push('', 'Az oldalon kiszámolt ár: ' + r.parts.join(' + ') + ' = ' + ft(r.total));
     rows.push('', 'Üdvözlettel:', '');
     return rows.join('\n');
   }
+  // A tárgyból a beérkezéskor azonnal látszik, ki jön, és hogy külsős-e.
+  function subject(input) {
+    var group = GROUPS[input.group], stay = STAYS[input.stay];
+    if (!group && !stay) return 'Pizza-workshop – időpont és ajánlat';
+    return 'Pizza-workshop – ' + (input.stay === 'none' ? 'külsős ' : '') + (group ? group.subject : 'csoport') + (stay ? ', ' + stay.subject : '');
+  }
   function mailto(input) {
-    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent('Pizza-workshop – időpont és ajánlat') +
+    return 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subject(input)) +
       '&body=' + encodeURIComponent(letter(input).replace(/\n/g, '\r\n'));
   }
+  function parentsPrice(input) {
+    var price = PRICES[tier(input)];
+    return price && price.young ? 'Az ára 14 év alatt ' + ft(price.young) + '/fő, 14 évtől ' + ft(price.older) + '/fő.' : '';
+  }
 
-  if (typeof module === 'object' && module.exports) { module.exports = { PRICES: PRICES, calc: calc, letter: letter, mailto: mailto, ft: ft }; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = { PRICES: PRICES, calc: calc, letter: letter, subject: subject, mailto: mailto, parentsPrice: parentsPrice, ft: ft }; return; }
 
   var find = function (selector) { return document.querySelector(selector); };
 
@@ -56,12 +95,42 @@
   var form = find('[data-letter]'), mail = find('[data-mail]'), sum = find('[data-sum]');
   var copyBlock = find('[data-copy-block]'), text = find('[data-letter-text]');
   var copyStatus = find('[data-copy-status]'), emptySum = sum.textContent, waiting;
+  var share = find('[data-share]'), shareStatus = find('[data-share-status]'), message = find('#szuloi-uzenet');
+  var parents = find('[data-parents]'), parentsPriceText = find('[data-parents-price]');
   function read() {
     var data = {};
-    ['school', 'dates', 'young', 'older', 'adults'].forEach(function (name) { data[name] = form.elements[name].value; });
+    ['group', 'stay', 'who', 'dates', 'young', 'older', 'adults'].forEach(function (name) { data[name] = form.elements[name].value; });
     return data;
   }
+  var typed;
+  function remember() {
+    typed = {};
+    ['young', 'older', 'adults'].forEach(function (name) {
+      var field = form.elements[name];
+      if (Number(field.value) > 999) field.value = 999;
+      typed[name] = field.value;
+    });
+  }
+  function showFields() {
+    var data = read(), shown = fields(data), group = GROUPS[data.group];
+    // Amelyik mező eltűnik, annak a létszáma a közös mezőben jelenik meg. Visszaváltáskor a beírt bontás tér vissza.
+    var moved = 0;
+    ['young', 'adults'].forEach(function (name) {
+      if (!shown[name]) moved += count(typed[name], 999);
+      form.elements[name].value = shown[name] ? typed[name] : '';
+      find('[data-field="' + name + '"]').hidden = !shown[name];
+    });
+    form.elements.older.value = moved ? Math.min(count(typed.older, 999) + moved, 999) : typed.older;
+    if (shown.young) find('[data-label="young"]').textContent = shown.young;
+    find('[data-label="older"]').textContent = shown.older;
+    find('[data-label="who"]').textContent = group ? group.who : 'Kapcsolattartó neve';
+    form.elements.who.autocomplete = data.group === 'class' || data.group === 'company' ? 'organization' : 'name';
+    parents.hidden = data.group !== 'class';
+    parentsPriceText.textContent = parentsPrice(data);
+    shareStatus.textContent = '';
+  }
   function render() {
+    showFields();
     var data = read();
     mail.href = mailto(data);
     text.value = letter(data);
@@ -71,20 +140,26 @@
     waiting = setTimeout(showSum, 450);
   }
   function showSum() {
-    var r = calc(read());
-    if (r.status === 'ok') {
-      sum.textContent = '';
-      var total = document.createElement('strong');
-      total.textContent = ft(r.total);
-      sum.append('A workshop ára az egész osztálynak: ', total, ' ' + r.parts.join(' + '));
-    } else sum.textContent = r.status === 'small' ? '15 fő alatt egyedi ajánlatot küldünk.' : emptySum;
+    var data = read(), r = calc(data);
+    if (r.status !== 'ok') { sum.textContent = emptySum; return; }
+    sum.textContent = '';
+    var total = document.createElement('strong');
+    total.textContent = ft(r.total);
+    sum.append('A workshop ára az egész ' + (data.group === 'class' ? 'osztálynak' : 'csoportnak') + ': ', total, ' ' + r.parts.join(' + '));
   }
   form.hidden = false;
   copyBlock.hidden = false;
-  form.addEventListener('input', render);
+  form.addEventListener('input', function (event) {
+    if (event.target.type === 'number') remember();
+    render();
+  });
   form.addEventListener('submit', function (event) { event.preventDefault(); });
   // Visszalépéskor a böngésző visszatöltheti a mezőket.
-  root.addEventListener('pageshow', render);
+  root.addEventListener('pageshow', function (event) {
+    if (!event.persisted) remember();
+    render();
+  });
+  remember();
   render();
 
   function copy(value, status, fallback) {
@@ -97,17 +172,17 @@
   });
 
   // Szülői üzenet: telefonon a megosztás nyílik meg, máshol vágólapra kerül.
-  var share = find('[data-share]'), shareStatus = find('[data-share-status]'), message = find('#szuloi-uzenet');
-  var messageText = Array.prototype.map.call(message.querySelectorAll('p'), function (p) { return line(p.textContent); }).join('\n\n');
+  function messageText() {
+    return Array.prototype.map.call(message.querySelectorAll('p'), function (p) { return line(p.textContent); }).join('\n\n');
+  }
   var native = typeof navigator.share === 'function' && root.matchMedia('(pointer: coarse)').matches;
   function copyMessage() {
-    copy(messageText, shareStatus, function () { root.getSelection().selectAllChildren(message); });
+    copy(messageText(), shareStatus, function () { root.getSelection().selectAllChildren(message); });
   }
   if (native) share.textContent = 'Továbbküldöm a szülőknek';
-  share.hidden = false;
   share.addEventListener('click', function () {
     if (!native) { copyMessage(); return; }
-    navigator.share({ text: messageText }).catch(function (error) { if (error.name !== 'AbortError') copyMessage(); });
+    navigator.share({ text: messageText() }).catch(function (error) { if (error.name !== 'AbortError') copyMessage(); });
   });
 
   // Telefonos alsó gomb: a felső gomb után jelenik meg, az időpontkérőnél eltűnik.

@@ -10,6 +10,7 @@ const url = process.env.PIZZA_URL || `http://127.0.0.1:${port}/blog/pizza-worksh
 const server = process.env.PIZZA_URL ? null : spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { stdio: 'ignore' });
 if (server) await new Promise(done => setTimeout(done, 900));
 
+const subjectOf = href => new URL(href).searchParams.get('subject');
 const letterOf = href => new URL(href).searchParams.get('body');
 async function open(browser, options = {}, consent = 'declined') {
   const context = await browser.newContext({ locale: 'hu-HU', viewport: { width: 390, height: 844 }, ...options });
@@ -29,7 +30,7 @@ async function run(engine, name) {
       const page = await open(browser, { viewport: { width, height: width > 700 ? 900 : 780 } });
       const size = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       assert.ok(size[0] <= size[1], `${name} ${width}: vízszintes túlcsúszás ${size}`);
-      const small = await page.evaluate(() => [...document.querySelectorAll('main a, main button, main input')]
+      const small = await page.evaluate(() => [...document.querySelectorAll('main a, main button, main summary, main .choices label, main input:not([type=radio])')]
         .filter(el => el.offsetParent && !el.closest('.trip-link') && el.getBoundingClientRect().height < 44).map(el => el.outerHTML));
       assert.deepEqual(small, [], `${name} ${width}: 44 px-nél kisebb érintési felület`);
       assert.deepEqual(page.problems, []);
@@ -54,16 +55,66 @@ async function run(engine, name) {
     assert.equal(await visible(), false, 'a lap alján a sáv nem takar semmit');
 
     assert.doesNotMatch(letterOf(await page.locator('[data-mail]').getAttribute('href')), /kiszámolt ár/);
+    // Osztály, nálunk száll meg
+    const mail = async read => read(await page.locator('[data-mail]').getAttribute('href'));
+    const sum = page.locator('[data-sum]'), parents = page.locator('[data-parents]');
+    assert.equal(await page.getByLabel('Iskola neve').count(), 0);
+    assert.equal(await parents.isVisible(), false);
+    await page.getByLabel('Osztály', { exact: true }).check();
+    await page.getByLabel('Igen, már foglaltunk').check();
+    assert.equal(await parents.isVisible(), true);
     await page.getByLabel('Iskola neve').fill('Minta Általános Iskola');
     await page.getByLabel('Lehetséges időpontok').fill('május 24–26.');
     await page.getByLabel('Diákok 14 év alatt').fill('24');
     await page.getByLabel('Kísérők').fill('2');
-    await page.locator('[data-sum]').getByText('133 956 Ft').waitFor();
-    const letter = letterOf(await page.locator('[data-mail]').getAttribute('href'));
-    assert.match(letter, /Minta Általános Iskola/);
-    assert.match(letter, /24 fő × 4 999 Ft \+ 2 fő × 6 990 Ft = 133 956 Ft/);
-    await page.getByLabel('Diákok 14 év alatt').fill('8');
-    await page.locator('[data-sum]').getByText('15 fő alatt egyedi').waitFor();
+    await sum.getByText('133 956 Ft').waitFor();
+    assert.match(await mail(letterOf), /24 fő × 4 999 Ft \+ 2 fő × 6 990 Ft = 133 956 Ft/);
+    // Ugyanez az osztály máshol száll meg
+    await page.getByLabel('Nem, csak a workshopra jönnénk').check();
+    await sum.getByText('159 956 Ft').waitFor();
+    assert.equal(await mail(subjectOf), 'Pizza-workshop – külsős osztály, szállás nélkül');
+    // Külsős cég: egy létszámmező, a már beírt létszám megmarad, nincs gyerekár
+    await page.getByLabel('Cég', { exact: true }).check();
+    await sum.getByText('26 fő × 8 990 Ft').waitFor();
+    assert.equal(await page.getByLabel('Létszám').inputValue(), '26');
+    assert.equal(await page.locator('.letter-form input[type=number]:visible').count(), 1);
+    assert.equal(await parents.isVisible(), false);
+    assert.equal(await page.getByLabel('Iskola neve').count(), 0);
+    assert.equal(await page.getByLabel('Cég neve').count(), 1);
+    assert.equal(await mail(subjectOf), 'Pizza-workshop – külsős cég, szállás nélkül');
+    assert.doesNotMatch(await sum.textContent() + await mail(letterOf), /14 év/);
+    // Vissza az osztályhoz: a beírt bontás visszatér
+    await page.getByLabel('Osztály', { exact: true }).check();
+    await page.getByLabel('Igen, szállást is kérünk').check();
+    await sum.getByText('133 956 Ft').waitFor();
+    assert.equal(await page.getByLabel('Diákok 14 év alatt').inputValue(), '24');
+    assert.equal(await page.getByLabel('Diákok 14 évtől').inputValue(), '');
+    // Ha közben átírták a közös létszámot, az marad érvényes
+    await page.getByLabel('Család, barátok').check();
+    await page.getByLabel('Nem, csak a workshopra jönnénk').check();
+    await page.getByLabel('Létszám').fill('1500');
+    assert.equal(await page.getByLabel('Létszám').inputValue(), '999');
+    await page.getByLabel('Létszám').fill('10');
+    await page.getByLabel('Igen, szállást is kérünk').check();
+    await sum.getByText('10 fő × 6 990 Ft').waitFor();
+    assert.equal(await page.getByLabel('14 év alatt').inputValue(), '');
+    await page.getByLabel('Osztály', { exact: true }).check();
+    assert.match(await mail(letterOf), /Minta Általános Iskola/);
+
+    // Böngésző Vissza gombja: ha a böngésző visszatölti a mezőket, az ár és a levél is velük egyezik
+    const back = await open(browser);
+    await back.getByLabel('Osztály', { exact: true }).check();
+    await back.getByLabel('Igen, már foglaltunk').check();
+    await back.getByLabel('Diákok 14 év alatt').fill('24');
+    await back.getByLabel('Kísérők').fill('2');
+    await back.locator('.trip-link a').first().click();
+    await back.waitForURL(/osztalykirandulas/);
+    await back.goBack({ waitUntil: 'load' });
+    await back.waitForTimeout(700);
+    const state = await back.evaluate(() => { const e = document.querySelector('[data-letter]').elements; return [e.group.value, e.stay.value, e.young.value, e.older.value, e.adults.value]; });
+    assert.deepEqual(state, ['class', 'booked', '24', '', '2']);
+    assert.match(await back.locator('[data-sum]').textContent(), /133 956 Ft/);
+    await back.context().close();
 
     // Másolás: vágólapra, tiltott vágólapnál kijelölhető szöveg
     await page.evaluate(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => { window.copied.push(text); return Promise.resolve(); } } }); });
@@ -99,6 +150,9 @@ async function run(engine, name) {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => { window.sent.push(text); return Promise.resolve(); } } });
       }, phone);
       const share = await context.newPage(); await share.goto(url);
+      await share.getByLabel('Osztály', { exact: true }).check();
+      await share.getByLabel('Igen, már foglaltunk').check();
+      await share.locator('[data-parents] summary').click();
       await share.getByRole('button', { name: phone ? 'Továbbküldöm a szülőknek' : 'Üzenet másolása' }).click();
       const text = await share.evaluate(() => window.sent[0]);
       assert.match(text, /^Kedves Szülők!\n\n/);
@@ -127,7 +181,7 @@ async function run(engine, name) {
     await consent.context().close();
     const plain = await open(browser, { javaScriptEnabled: false }, null);
     assert.equal(await plain.locator('[data-letter]').isVisible(), false);
-    assert.match(letterOf(await plain.locator('[data-mail]').getAttribute('href')), /Iskola neve/);
+    assert.match(letterOf(await plain.locator('[data-mail]').getAttribute('href')), /Csoport \(osztály, cég, család vagy barátok\)[\s\S]*Szállás \(/);
     assert.equal(await dockHidden(plain), true);
     await plain.context().close();
     console.log(name + ': rendben');
