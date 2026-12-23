@@ -2,15 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert');
 const T = require('../osztalykirandulas/tervezo.js');
 
-test('accommodation matches real 2027 options recorded in the App', () => {
-  // 23 fő, 2 éj (Sümegi option 229 954 Ft), 25 fő 2 éj (Szada 249 950), 34 fő 1 éj (203 966)
-  assert.equal(T.calc({ students: 21, teachers: 2, nights: 2, month: 'maj' }).total, 229954);
-  assert.equal(T.calc({ students: 23, teachers: 2, nights: 2, month: 'maj' }).total, 249950);
-  assert.equal(T.calc({ students: 32, teachers: 2, nights: 1, month: 'jun' }).total, 203966);
+test('accommodation at the 2027 tariff', () => {
+  // 2027 tariff (owner 2026-12-22): 1 / 2 / 3+ nights = 6 999 / 5 999 / 4 999 Ft/fő/éj
+  assert.equal(T.calc({ students: 21, teachers: 2, nights: 2, month: 'maj' }).total, 275954);
+  assert.equal(T.calc({ students: 23, teachers: 2, nights: 2, month: 'maj' }).total, 299950);
+  assert.equal(T.calc({ students: 32, teachers: 2, nights: 1, month: 'jun' }).total, 237966);
 });
 
-test('3 nights use 3 999 Ft/fő/éj', () => {
-  assert.equal(T.calc({ students: 20, teachers: 2, nights: 3, month: 'apr' }).total, 22 * 3 * 3999);
+test('3 nights use 4 999 Ft/fő/éj', () => {
+  assert.equal(T.calc({ students: 20, teachers: 2, nights: 3, month: 'apr' }).total, 22 * 3 * 4999);
 });
 
 test('under 14: breakfast 1 999 either type, dinner 2 499 for everyone, pizza 4 999 kids / 6 990 adults swaps a dinner', () => {
@@ -21,7 +21,7 @@ test('under 14: breakfast 1 999 either type, dinner 2 499 for everyone, pizza 4 
   assert.equal(byLabel['Vacsora'].unit, 2499);
   assert.equal(byLabel['Pizza-workshop (diákok, 14 év alatt)'].sum, 24 * 4999);
   assert.equal(byLabel['Pizza-workshop (kísérők)'].sum, 2 * 6990);
-  assert.equal(r.total, 26*2*4999 + 26*2*1999 + 26*1*2499 + 24*4999 + 2*6990);
+  assert.equal(r.total, 26*2*5999 + 26*2*1999 + 26*1*2499 + 24*4999 + 2*6990);
 });
 
 test('14+: buffet 2 999, traditional 1 999, meals 2 999, pizza 6 990', () => {
@@ -35,7 +35,7 @@ test('14+: buffet 2 999, traditional 1 999, meals 2 999, pizza 6 990', () => {
 
 test('returning school: at most two teachers stay free', () => {
   const r = T.calc({ students: 25, teachers: 3, nights: 2, month: 'maj', secondClass: true });
-  assert.equal(r.total, 28*2*4999 - 2*2*4999);
+  assert.equal(r.total, 28*2*5999 - 2*2*5999);
 });
 
 test('below 15 people and outside the season there is no tariff', () => {
@@ -52,7 +52,7 @@ test('no tourist tax line ever', () => {
 test('summary text carries the breakdown', () => {
   const r = T.calc({ students: 21, teachers: 2, nights: 2, month: 'maj' });
   const s = T.summaryText(r, { name: 'Teszt Tanár', school: 'Teszt Iskola' });
-  assert.match(s, /23 fő × 2 × 4 999 Ft = 229 954 Ft/);
+  assert.match(s, /23 fő × 2 × 5 999 Ft = 275 954 Ft/);
   assert.match(s, /Teszt Iskola/);
 });
 

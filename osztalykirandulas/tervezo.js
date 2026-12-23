@@ -9,7 +9,7 @@
   'use strict';
 
   var PRICES = {
-    room: { 1: 5999, 2: 4999, 3: 3999 },
+    room: { 1: 6999, 2: 5999, 3: 4999 },
     breakfast: {
       u14: { hagyomanyos: 1999, svedasztalos: 1999 },
       o14: { hagyomanyos: 1999, svedasztalos: 2999 }
