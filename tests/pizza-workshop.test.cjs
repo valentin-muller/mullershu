@@ -6,19 +6,32 @@ const P = require('../blog/pizza-workshop/pizza-workshop.js');
 const T = require('../osztalykirandulas/tervezo.js');
 const html = fs.readFileSync(path.join(__dirname, '../blog/pizza-workshop/index.html'), 'utf8').replace(/\u00a0/g, ' ');
 
+test('az árak Valentin 2026-12-23-i döntése szerint', () => {
+  assert.deepEqual(P.PRICES, { guest: { young: 4999, older: 6990 }, classOut: { young: 5999, older: 7990 }, out: { older: 8990 } });
+});
+
 test('az itt megszállók ára megegyezik az osztálykirándulás kalkulátorával, és minden ár ott áll az oldalon', () => {
   assert.deepEqual([P.PRICES.guest.young, P.PRICES.guest.older, P.PRICES.guest.older],
     [T.PRICES.pizza.u14, T.PRICES.pizza.o14, T.PRICES.pizza.adult]);
   const onPage = [...html.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/(\d \d{3})(?=(<\/strong>)? Ft\/fő)/g)].map(m => +m[1].replace(' ', ''));
   const ours = Object.values(P.PRICES).flatMap(tier => Object.values(tier));
   assert.deepEqual([...new Set(onPage)].sort(), [...ours].sort());
+  const list = html.match(/<dl class="prices">[\s\S]*?<\/dl>/)[0].replace(/<\/(dt|dd|div)>/g, '|').replace(/<[^>]+>/g, '').replace(/\s*\|[\s|]*/g, '|').replace(/\s+/g, ' ').trim();
+  assert.equal(list, 'Nálunk megszálló csoportnak|6 990 Ft/fő|14 év alatt 4 999 Ft/fő|Osztálynak, amely máshol száll meg|7 990 Ft/fő|14 év alatt 5 999 Ft/fő|Más külsős csoportnak|8 990 Ft/fő|');
+  const tag = html.match(/<div class="price-paper">[\s\S]*?<\/div>/)[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.equal(tag, 'Nálunk megszállóknak 6 990 Ft/fő 14 év alatt 4 999 Ft/fő Külsősöknek 8 990 Ft/fő külsős osztálynak 7 990 Ft/fő');
+  assert.match(html, /<strong>6 990 Ft\/fő<\/strong><span>nálunk megszállóknak<\/span>/);
   assert.doesNotMatch(html, /<del>|Eredeti ár/);
 });
 
 test('a strukturált adat ugyanazokat az árakat mondja', () => {
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
   const service = graph.find(node => node['@type'] === 'Service');
-  assert.deepEqual(service.offers.map(offer => offer.price).sort(), Object.values(P.PRICES).flatMap(tier => Object.values(tier)).sort());
+  assert.deepEqual(service.offers.map(offer => [offer.name, offer.price]), [
+    ['Nálunk megszálló csoportnak, fejenként', 6990], ['Nálunk megszálló csoportnak, 14 év alatt, fejenként', 4999],
+    ['Máshol megszálló osztálynak, fejenként', 7990], ['Máshol megszálló osztálynak, 14 év alatt, fejenként', 5999],
+    ['Más külsős csoportnak, fejenként', 8990]
+  ]);
   assert.equal(graph.some(node => /FAQPage|Review|AggregateRating/.test(node['@type'])), false);
 });
 

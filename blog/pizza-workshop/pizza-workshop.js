@@ -23,7 +23,7 @@
   };
 
   function count(value, max) {
-    var n = parseInt(value, 10);
+    var n = Math.floor(Number(value));
     return isFinite(n) && n > 0 ? Math.min(n, max) : 0;
   }
   function ft(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft'; }
@@ -102,17 +102,25 @@
     ['group', 'stay', 'who', 'dates', 'young', 'older', 'adults'].forEach(function (name) { data[name] = form.elements[name].value; });
     return data;
   }
+  var typed;
+  function remember() {
+    typed = {};
+    ['young', 'older', 'adults'].forEach(function (name) {
+      var field = form.elements[name];
+      if (Number(field.value) > 999) field.value = 999;
+      typed[name] = field.value;
+    });
+  }
   function showFields() {
     var data = read(), shown = fields(data), group = GROUPS[data.group];
+    // Amelyik mező eltűnik, annak a létszáma a közös mezőben jelenik meg. Visszaváltáskor a beírt bontás tér vissza.
+    var moved = 0;
     ['young', 'adults'].forEach(function (name) {
-      // Amelyik mező eltűnik, annak a létszáma átkerül a közös mezőbe, így senki nem vész el.
-      var moved = shown[name] ? 0 : count(form.elements[name].value, 999);
-      if (moved) {
-        form.elements.older.value = count(form.elements.older.value, 999) + moved;
-        form.elements[name].value = '';
-      }
+      if (!shown[name]) moved += count(typed[name], 999);
+      form.elements[name].value = shown[name] ? typed[name] : '';
       find('[data-field="' + name + '"]').hidden = !shown[name];
     });
+    form.elements.older.value = moved ? Math.min(count(typed.older, 999) + moved, 999) : typed.older;
     if (shown.young) find('[data-label="young"]').textContent = shown.young;
     find('[data-label="older"]').textContent = shown.older;
     find('[data-label="who"]').textContent = group ? group.who : 'Kapcsolattartó neve';
@@ -141,10 +149,17 @@
   }
   form.hidden = false;
   copyBlock.hidden = false;
-  form.addEventListener('input', render);
+  form.addEventListener('input', function (event) {
+    if (event.target.type === 'number') remember();
+    render();
+  });
   form.addEventListener('submit', function (event) { event.preventDefault(); });
   // Visszalépéskor a böngésző visszatöltheti a mezőket.
-  root.addEventListener('pageshow', render);
+  root.addEventListener('pageshow', function (event) {
+    if (!event.persisted) remember();
+    render();
+  });
+  remember();
   render();
 
   function copy(value, status, fallback) {

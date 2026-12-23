@@ -83,11 +83,38 @@ async function run(engine, name) {
     assert.equal(await page.getByLabel('Cég neve').count(), 1);
     assert.equal(await mail(subjectOf), 'Pizza-workshop – külsős cég, szállás nélkül');
     assert.doesNotMatch(await sum.textContent() + await mail(letterOf), /14 év/);
-    // Vissza az osztályhoz
+    // Vissza az osztályhoz: a beírt bontás visszatér
     await page.getByLabel('Osztály', { exact: true }).check();
     await page.getByLabel('Igen, szállást is kérünk').check();
-    await sum.getByText('26 fő × 6 990 Ft').waitFor();
+    await sum.getByText('133 956 Ft').waitFor();
+    assert.equal(await page.getByLabel('Diákok 14 év alatt').inputValue(), '24');
+    assert.equal(await page.getByLabel('Diákok 14 évtől').inputValue(), '');
+    // Ha közben átírták a közös létszámot, az marad érvényes
+    await page.getByLabel('Család, barátok').check();
+    await page.getByLabel('Nem, csak a workshopra jönnénk').check();
+    await page.getByLabel('Létszám').fill('1500');
+    assert.equal(await page.getByLabel('Létszám').inputValue(), '999');
+    await page.getByLabel('Létszám').fill('10');
+    await page.getByLabel('Igen, szállást is kérünk').check();
+    await sum.getByText('10 fő × 6 990 Ft').waitFor();
+    assert.equal(await page.getByLabel('14 év alatt').inputValue(), '');
+    await page.getByLabel('Osztály', { exact: true }).check();
     assert.match(await mail(letterOf), /Minta Általános Iskola/);
+
+    // Böngésző Vissza gombja: ha a böngésző visszatölti a mezőket, az ár és a levél is velük egyezik
+    const back = await open(browser);
+    await back.getByLabel('Osztály', { exact: true }).check();
+    await back.getByLabel('Igen, már foglaltunk').check();
+    await back.getByLabel('Diákok 14 év alatt').fill('24');
+    await back.getByLabel('Kísérők').fill('2');
+    await back.locator('.trip-link a').first().click();
+    await back.waitForURL(/osztalykirandulas/);
+    await back.goBack({ waitUntil: 'load' });
+    await back.waitForTimeout(700);
+    const state = await back.evaluate(() => { const e = document.querySelector('[data-letter]').elements; return [e.group.value, e.stay.value, e.young.value, e.older.value, e.adults.value]; });
+    assert.deepEqual(state, ['class', 'booked', '24', '', '2']);
+    assert.match(await back.locator('[data-sum]').textContent(), /133 956 Ft/);
+    await back.context().close();
 
     // Másolás: vágólapra, tiltott vágólapnál kijelölhető szöveg
     await page.evaluate(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => { window.copied.push(text); return Promise.resolve(); } } }); });
