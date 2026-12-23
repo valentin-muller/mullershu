@@ -6,7 +6,7 @@ Applies only to /blog/pizza-workshop/. Since 2026-12-23 the page carries the fin
 
 **Signature elements, from the email**
 - Handwritten notes 1–2–3 and arrows on the illustration: `assets/note-N.svg`, `arrow-N.svg`, vectorised from the email art. The same notes are the headings of the three photo steps, so the drawing is the map and the photos are the proof.
-- Ink drawings under the hero (clock, pizza, drink) instead of a ruled text row, and three arrows fanning out from the centred "Kinek való?" to the three groups; on phones a down arrow before each group. Source `source/rajzok.png` (image model, matched to the email notes), vectorised by `python3 source/rajzok.py`.
+- Ink drawings under the hero (clock, pizza, drink) instead of a ruled text row, and three arrows fanning out from the centred "Kinek való?" to the three groups; on phones the same three arrows stay in one row above the stacked groups. Source `source/rajzok.png` (image model, matched to the email notes), vectorised by `python3 source/rajzok.py`.
 - Torn-paper price tag: `assets/paper.webp` without lettering; prices are HTML text. The parents' message uses the same paper through `border-image`.
 - Illustration at full column width on phones.
 

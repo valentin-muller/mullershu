@@ -20,6 +20,8 @@ test('az itt megszállók ára megegyezik az osztálykirándulás kalkulátoráv
   const ours14 = '6 999 Ft/fő 14 év alatt 4 999 Ft/fő Az ár a nálunk megszálló vendégeknek szól.';
   assert.equal(text(html.match(/<div class="price-paper">[\s\S]*?<\/div>/)[0]), ours14);
   assert.equal(text(html.match(/<div class="prices">[\s\S]*?<\/div>/)[0]), ours14);
+  assert.ok(html.indexOf('class="questions') > html.indexOf('class="details'), 'a kérdések az ársáv után jönnek');
+  assert.equal(html.match(/assets\/nyil-/g).length, 3);
   // Külsős ár csak a kérdésnél áll
   const outside = html.match(/<dt>Külsősként is jöhetünk\?<\/dt><dd>([\s\S]*?)<\/dd>/)[1];
   assert.match(outside, /8 999 Ft\/fő, osztályoknak 7 999 Ft\/fő, a 14 év alatti diákoknak 5 999 Ft\/fő/);
