@@ -12,7 +12,6 @@ h1,h2,h3{margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:700;li
 h2{font-size:clamp(30px,3.5vw,42px)}
 figure{margin:0}
 .section-wrap,.web-header{width:min(1100px,100%);margin-inline:auto;padding-left:max(48px,env(safe-area-inset-left));padding-right:max(48px,env(safe-area-inset-right))}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{position:fixed;z-index:10;top:-80px;left:20px;padding:10px 18px;background:var(--ink);color:var(--paper)}
 .skip-link:focus{top:12px}
 .web-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:24px 18px}
@@ -30,12 +29,11 @@ figure{margin:0}
 .price-paper:before,.price-paper:after{content:"";width:62%;height:9px;background:radial-gradient(circle,var(--accent) 0 3.5px,transparent 4px) center/9px 9px no-repeat,linear-gradient(var(--accent),var(--accent)) left/calc(50% - 12px) 1px no-repeat,linear-gradient(var(--accent),var(--accent)) right/calc(50% - 12px) 1px no-repeat}
 .price-paper:before{margin-bottom:8px}
 .price-paper:after{margin-top:10px}
-.price-for{color:#5a4334;font-size:18px;font-weight:700;line-height:1.35}
 .price{color:var(--accent);font-size:25px;font-weight:700;line-height:1.1;white-space:nowrap}
-.price strong{font-size:46px;letter-spacing:-.03em}
-.price-paper .young-price{margin-top:5px;font-size:16px;line-height:1.4}
-.price-paper .outside-price{margin-top:9px;padding-top:9px;border-top:1px solid #cdb9a4;color:#5a4334;font-size:15px;line-height:1.45}
-.outside-price strong{font-size:17px}
+.price strong{font-size:58px;letter-spacing:-.03em}
+.price-paper .young-price{margin-top:6px;font-size:19px;line-height:1.4}
+.price-note{font-size:13px;line-height:1.45;text-wrap:balance}
+.price-paper .price-note{margin-top:12px;color:#5a4334;font-family:Arial,Helvetica,sans-serif}
 .hero-art{position:relative;width:min(100%,480px);margin-inline:auto}
 .hero-art picture{width:93%;margin-left:-4%;-webkit-mask:linear-gradient(90deg,transparent,#000 5% 95%,transparent);mask:linear-gradient(90deg,transparent,#000 5% 95%,transparent)}
 .note{position:absolute;height:auto}
@@ -45,7 +43,9 @@ figure{margin:0}
 .a2{width:12%;right:17%;top:53.5%}
 .n3{width:27%;right:-3%;top:-1.5%}
 .a3{width:11%;right:6%;top:12.5%}
-.hero-facts{grid-column:1/-1;list-style:none;padding:18px 0;margin:36px 0 0;display:flex;justify-content:space-between;gap:12px;border-block:1px solid var(--line);font:700 20px/1.35 Georgia,'Times New Roman',serif}
+.hero-facts{grid-column:1/-1;list-style:none;padding:0;margin:52px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%;max-width:860px;font:700 22px/1.3 Georgia,'Times New Roman',serif;text-align:center}
+.hero-facts li{display:flex;flex-direction:column;align-items:center;gap:16px}
+.hero-facts img{width:auto;height:104px}
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:16px 32px;border:0;border-radius:0;background:var(--accent);color:#fff;text-align:center;text-decoration:none;font:700 21px/1.3 Georgia,'Times New Roman',serif;cursor:pointer;transition:background .18s ease}
 .button:hover{background:#7f321c}
 .button:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
@@ -57,7 +57,7 @@ figure{margin:0}
 .intro h2{margin-bottom:22px}
 .intro p:last-child{margin-bottom:0}
 .workshop-photo img{aspect-ratio:1320/851;object-fit:cover}
-.making{padding-block:20px 64px}
+.making{padding-block:0 88px}
 .making>h2{margin-bottom:30px}
 .steps{list-style:none;padding:0;margin:0}
 .step{display:grid;grid-template-columns:.9fr 1.1fr;margin-top:28px;background:var(--warm)}
@@ -73,24 +73,33 @@ figure{margin:0}
 .step-reverse .step-copy{grid-column:2;grid-row:1}
 .step-reverse .step-photo{grid-column:1;grid-row:1}
 
-.fit{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;padding-block:0 72px}
-.fit-list{margin:0;border-top:1px solid var(--line)}
-.fit-list div{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;padding-block:14px;border-bottom:1px solid var(--line)}
-.fit-list dt{font-weight:700}
-.fit-list dd{margin:0}
-.fit-list a{display:flex;align-items:center;width:fit-content;min-height:44px;line-height:1.4}
-.audience{padding-bottom:56px}
+.audience{padding-block:36px 104px;text-align:center}
+.fan{display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px;margin:14px 0 20px}
+.fan img{width:auto;height:92px;justify-self:center}
+.fan img:first-child{justify-self:end;margin-right:-4%}
+.fan img:last-child{justify-self:start;margin-left:-4%}
+.audience-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px}
+.audience-list li{display:flex;flex-direction:column;align-items:center}
+.audience-list h3{margin-bottom:10px;font-size:23px}
+.audience-list p,.audience-list a{text-wrap:balance}
+.audience-list p{max-width:32ch;margin-bottom:6px}
+.audience-list a{display:inline-flex;align-items:center;justify-content:center;max-width:30ch;min-height:44px;color:var(--accent);font-size:16px;line-height:1.4}
+
+.questions{padding-block:112px 120px}
+.questions h2{margin-bottom:52px;text-align:center}
+.question-list{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:38px 72px}
+.question-list dt{margin-bottom:6px;font:700 20px/1.35 Georgia,'Times New Roman',serif}
+.question-list dd{margin:0;max-width:46ch}
 
 .details{background:var(--ink);color:var(--paper)}
 .details-inner{padding-block:60px;display:grid;grid-template-columns:1.1fr .9fr;gap:72px;align-items:center}
 .included{margin:22px 0 0;padding-left:20px}
 .included li{margin-block:6px}
-.prices{margin:0}
-.prices div{padding-block:18px;border-top:1px solid #766453}
-.prices div:last-child{border-bottom:1px solid #766453}
-.prices dd{margin:2px 0 0;color:#f0bb99;font:700 22px/1.2 Georgia,'Times New Roman',serif}
-.prices strong{font-size:42px;letter-spacing:-.03em}
-.prices .price-young{margin-top:4px;color:var(--paper);font:400 17px/1.5 Arial,Helvetica,sans-serif}
+.prices p{margin:0}
+.price-main{color:#f0bb99;font:700 28px/1.1 Georgia,'Times New Roman',serif}
+.price-main strong{font-size:68px;letter-spacing:-.03em}
+.price-young{margin-top:10px!important;font:400 21px/1.4 Georgia,'Times New Roman',serif}
+.prices .price-note{margin-top:20px;color:#d8c8b6}
 
 .parents{margin-top:20px;padding-top:6px;border-top:1px solid #bda997;font-size:15px}
 .parents summary{padding-block:11px;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
@@ -146,7 +155,11 @@ blockquote p:last-child{margin:0}
  .section-wrap,.web-header{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
  .hero{column-gap:20px}
  .hero h1{font-size:38px}
- .intro,.fit{gap:28px}
+ .hero-action{padding-inline:16px;font-size:19px}
+ .intro{gap:28px}
+ .audience-list{gap:0 24px}
+ .audience-list h3{font-size:20px}
+ .question-list{gap:32px 40px}
  .step-copy{padding:26px}
  .details-inner{gap:36px}
  .contact-inner{column-gap:32px}
@@ -170,9 +183,11 @@ blockquote p:last-child{margin:0}
  .price-paper:before{margin-bottom:4px}
  .price-paper:after{margin-top:6px}
  .price-paper .young-price{margin-top:2px}
- .price-paper .outside-price{margin-top:6px;padding-top:6px}
+ .price-paper .price-note{margin-top:8px}
  .hero-art{width:100%;max-width:440px;margin-top:30px}
- .hero-facts{margin-top:24px;padding-block:15px;gap:8px;font-size:17px}
+ .hero-facts{margin-top:30px;gap:10px;font-size:16px}
+ .hero-facts li{gap:10px}
+ .hero-facts img{height:72px}
  .intro{grid-template-columns:1fr;gap:24px;padding-block:0 42px}
  .workshop-photo{margin-inline:calc(-1*max(20px,env(safe-area-inset-left))) calc(-1*max(20px,env(safe-area-inset-right)))}
  .making{padding-block:0 44px}
@@ -184,11 +199,15 @@ blockquote p:last-child{margin:0}
  .step-reverse h3 img{width:156px}
  .step-photo img{aspect-ratio:3/2;max-height:none}
  .step-reverse .step-copy,.step-reverse .step-photo{grid-column:1;grid-row:auto}
- .fit{grid-template-columns:1fr;gap:20px;padding-block:0 46px}
- .fit-list div{grid-template-columns:1fr;gap:2px;padding-block:12px}
+ .audience{padding-block:8px 60px}
+ .audience-list{grid-template-columns:1fr;gap:30px}
+ .fan{gap:0;max-width:330px;margin:12px auto 26px}
+ .fan img{height:62px}
+ .questions{padding-block:64px 68px}
+ .questions h2{margin-bottom:32px}
+ .question-list{grid-template-columns:1fr;gap:26px}
  .details-inner{grid-template-columns:1fr;gap:26px;padding-block:42px}
- .prices div{padding-block:14px}
- .prices strong{font-size:38px}
+ .price-main strong{font-size:58px}
  blockquote{margin-inline:-8px;padding:4px 8px}
  .contact-inner{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding-block:44px 36px}
  .contact h2{margin-bottom:14px}
@@ -208,7 +227,8 @@ blockquote p:last-child{margin:0}
 @media(max-width:374px){
  .hero h1{font-size:35px}
  .hero h1 em{font-size:22px}
- .hero-facts{font-size:15px}
+ .price-note{font-size:12px}
+ .hero-facts{font-size:14.5px}
  .button{font-size:18px}
  .letter-form label{font-size:14px}
  .dock .button{font-size:16px;padding-inline:8px}

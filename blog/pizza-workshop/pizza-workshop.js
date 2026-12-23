@@ -7,9 +7,9 @@
   var MAIL = 'mullers106@gmail.com';
   // guest: nálunk száll meg; classOut: osztály, amely máshol száll meg; out: más külsős csoport (külön gyerekár nincs)
   var PRICES = {
-    guest: { young: 4999, older: 6990 },
-    classOut: { young: 5999, older: 7990 },
-    out: { older: 8990 }
+    guest: { young: 4999, older: 6999 },
+    classOut: { young: 5999, older: 7999 },
+    out: { older: 8999 }
   };
   var GROUPS = {
     'class': { text: 'osztály', subject: 'osztály', who: 'Iskola neve' },
