@@ -13,23 +13,23 @@ test('3 nights use 3 999 Ft/fő/éj', () => {
   assert.equal(T.calc({ students: 20, teachers: 2, nights: 3, month: 'apr' }).total, 22 * 3 * 3999);
 });
 
-test('under 14: breakfast 1 999 either type, dinner 2 499 for everyone, pizza 4 999 kids / 6 990 adults swaps a dinner', () => {
+test('under 14: breakfast 1 999 either type, dinner 2 499 for everyone, pizza 4 999 kids / 6 999 adults swaps a dinner', () => {
   const r = T.calc({ students: 24, teachers: 2, nights: 2, month: 'maj', age: 'u14', breakfast: 'svedasztalos', dinner: true, pizza: true });
   const byLabel = Object.fromEntries(r.lines.map(l => [l.label, l]));
   assert.equal(byLabel['Svédasztalos reggeli'].unit, 1999);
   assert.equal(byLabel['Vacsora'].times, 1);
   assert.equal(byLabel['Vacsora'].unit, 2499);
   assert.equal(byLabel['Pizza-workshop (diákok, 14 év alatt)'].sum, 24 * 4999);
-  assert.equal(byLabel['Pizza-workshop (kísérők)'].sum, 2 * 6990);
-  assert.equal(r.total, 26*2*4999 + 26*2*1999 + 26*1*2499 + 24*4999 + 2*6990);
+  assert.equal(byLabel['Pizza-workshop (kísérők)'].sum, 2 * 6999);
+  assert.equal(r.total, 26*2*4999 + 26*2*1999 + 26*1*2499 + 24*4999 + 2*6999);
 });
 
-test('14+: buffet 2 999, traditional 1 999, meals 2 999, pizza 6 990', () => {
+test('14+: buffet 2 999, traditional 1 999, meals 2 999, pizza 6 999', () => {
   const r = T.calc({ students: 28, teachers: 2, nights: 1, month: 'okt', age: 'o14', breakfast: 'svedasztalos', lunch: true, pizza: true });
   const u = Object.fromEntries(r.lines.map(l => [l.label, l.unit]));
   assert.equal(u['Svédasztalos reggeli'], 2999);
   assert.equal(u['Ebéd (az érkezés utáni napokon)'], 2999);
-  assert.equal(u['Pizza-workshop'], 6990);
+  assert.equal(u['Pizza-workshop'], 6999);
   assert.equal(T.calc({ students: 28, teachers: 2, nights: 1, month: 'okt', age: 'o14', breakfast: 'hagyomanyos' }).lines[1].unit, 1999);
 });
 

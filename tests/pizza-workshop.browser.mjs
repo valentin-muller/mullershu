@@ -67,15 +67,15 @@ async function run(engine, name) {
     await page.getByLabel('Lehetséges időpontok').fill('május 24–26.');
     await page.getByLabel('Diákok 14 év alatt').fill('24');
     await page.getByLabel('Kísérők').fill('2');
-    await sum.getByText('133 956 Ft').waitFor();
-    assert.match(await mail(letterOf), /24 fő × 4 999 Ft \+ 2 fő × 6 990 Ft = 133 956 Ft/);
+    await sum.getByText('133 974 Ft').waitFor();
+    assert.match(await mail(letterOf), /24 fő × 4 999 Ft \+ 2 fő × 6 999 Ft = 133 974 Ft/);
     // Ugyanez az osztály máshol száll meg
     await page.getByLabel('Nem, csak a workshopra jönnénk').check();
-    await sum.getByText('159 956 Ft').waitFor();
+    await sum.getByText('159 974 Ft').waitFor();
     assert.equal(await mail(subjectOf), 'Pizza-workshop – külsős osztály, szállás nélkül');
     // Külsős cég: egy létszámmező, a már beírt létszám megmarad, nincs gyerekár
     await page.getByLabel('Cég', { exact: true }).check();
-    await sum.getByText('26 fő × 8 990 Ft').waitFor();
+    await sum.getByText('26 fő × 8 999 Ft').waitFor();
     assert.equal(await page.getByLabel('Létszám').inputValue(), '26');
     assert.equal(await page.locator('.letter-form input[type=number]:visible').count(), 1);
     assert.equal(await parents.isVisible(), false);
@@ -86,7 +86,7 @@ async function run(engine, name) {
     // Vissza az osztályhoz: a beírt bontás visszatér
     await page.getByLabel('Osztály', { exact: true }).check();
     await page.getByLabel('Igen, szállást is kérünk').check();
-    await sum.getByText('133 956 Ft').waitFor();
+    await sum.getByText('133 974 Ft').waitFor();
     assert.equal(await page.getByLabel('Diákok 14 év alatt').inputValue(), '24');
     assert.equal(await page.getByLabel('Diákok 14 évtől').inputValue(), '');
     // Ha közben átírták a közös létszámot, az marad érvényes
@@ -96,7 +96,7 @@ async function run(engine, name) {
     assert.equal(await page.getByLabel('Létszám').inputValue(), '999');
     await page.getByLabel('Létszám').fill('10');
     await page.getByLabel('Igen, szállást is kérünk').check();
-    await sum.getByText('10 fő × 6 990 Ft').waitFor();
+    await sum.getByText('10 fő × 6 999 Ft').waitFor();
     assert.equal(await page.getByLabel('14 év alatt').inputValue(), '');
     await page.getByLabel('Osztály', { exact: true }).check();
     assert.match(await mail(letterOf), /Minta Általános Iskola/);
@@ -113,7 +113,7 @@ async function run(engine, name) {
     await back.waitForTimeout(700);
     const state = await back.evaluate(() => { const e = document.querySelector('[data-letter]').elements; return [e.group.value, e.stay.value, e.young.value, e.older.value, e.adults.value]; });
     assert.deepEqual(state, ['class', 'booked', '24', '', '2']);
-    assert.match(await back.locator('[data-sum]').textContent(), /133 956 Ft/);
+    assert.match(await back.locator('[data-sum]').textContent(), /133 974 Ft/);
     await back.context().close();
 
     // Másolás: vágólapra, tiltott vágólapnál kijelölhető szöveg
@@ -156,7 +156,7 @@ async function run(engine, name) {
       await share.getByRole('button', { name: phone ? 'Továbbküldöm a szülőknek' : 'Üzenet másolása' }).click();
       const text = await share.evaluate(() => window.sent[0]);
       assert.match(text, /^Kedves Szülők!\n\n/);
-      assert.match(text, /14 év alatt 4 999 Ft\/fő, 14 évtől 6 990 Ft\/fő/);
+      assert.match(text, /14 év alatt 4 999 Ft\/fő, 14 évtől 6 999 Ft\/fő/);
       assert.match(text, /https:\/\/www\.mullerssiofok\.hu\/blog\/pizza-workshop\/$/);
       await context.close();
     }
