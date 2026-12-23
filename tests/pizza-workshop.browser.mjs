@@ -58,12 +58,12 @@ async function run(engine, name) {
     await page.getByLabel('Lehetséges időpontok').fill('május 24–26.');
     await page.getByLabel('Diákok 14 év alatt').fill('24');
     await page.getByLabel('Kísérők').fill('2');
-    assert.match((await page.locator('[data-sum]').innerText()).replace(/\s+/g, ' '), /133 956 Ft/);
+    await page.locator('[data-sum]').getByText('133 956 Ft').waitFor();
     const letter = letterOf(await page.locator('[data-mail]').getAttribute('href'));
     assert.match(letter, /Minta Általános Iskola/);
     assert.match(letter, /24 fő × 4 999 Ft \+ 2 fő × 6 990 Ft = 133 956 Ft/);
     await page.getByLabel('Diákok 14 év alatt').fill('8');
-    assert.match(await page.locator('[data-sum]').innerText(), /15 fő alatt egyedi/);
+    await page.locator('[data-sum]').getByText('15 fő alatt egyedi').waitFor();
 
     // Másolás: vágólapra, tiltott vágólapnál kijelölhető szöveg
     await page.evaluate(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => { window.copied.push(text); return Promise.resolve(); } } }); });
@@ -75,6 +75,20 @@ async function run(engine, name) {
     await page.locator('[data-letter-text]').waitFor();
     assert.deepEqual(page.problems, []);
     await page.context().close();
+
+    // Nagyított szöveg: sem a lap, sem az alsó sáv nem lóg ki oldalra
+    for (const width of [320, 390]) {
+      const zoom = await open(browser, { viewport: { width, height: 780 } });
+      await zoom.evaluate(() => {
+        const sizes = [...document.querySelectorAll('body *')].map(el => [el, parseFloat(getComputedStyle(el).fontSize)]);
+        for (const [el, size] of sizes) el.style.fontSize = size * 1.3 + 'px';
+        document.querySelector('[data-dock]').classList.add('on');
+      });
+      await zoom.waitForTimeout(300);
+      const over = await zoom.evaluate(() => [document.documentElement.scrollWidth, document.querySelector('[data-dock] .button').getBoundingClientRect().right]);
+      assert.ok(over[0] <= width && over[1] <= width, `${name} ${width}, 130%: ${over}`);
+      await zoom.context().close();
+    }
 
     // Szülői üzenet: megosztás telefonon, másolás gépen
     for (const phone of [true, false]) {
@@ -105,7 +119,7 @@ async function run(engine, name) {
     }
     await links.context().close();
 
-    // Süti-kérdésnél a felső gomb látszik; JavaScript nélkül minden tartalom és a levél is elérhető
+    // Magas telefonon a süti-kérdés nem takarja a felső gombot (kisebb kijelzőn egy koppintás után látszik); JavaScript nélkül minden tartalom és a levél is elérhető
     const consent = await open(browser, {}, null);
     await consent.locator('#consent-banner').waitFor();
     const banner = await consent.locator('#consent-banner').boundingBox(), button = await consent.locator('.hero-action').boundingBox();

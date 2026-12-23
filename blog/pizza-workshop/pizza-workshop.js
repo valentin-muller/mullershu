@@ -14,7 +14,7 @@
   function ft(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ft'; }
 
   function calc(input) {
-    var r = { young: count(input.young, 300), older: count(input.older, 300), adults: count(input.adults, 60) };
+    var r = { young: count(input.young, 999), older: count(input.older, 999), adults: count(input.adults, 999) };
     r.people = r.young + r.older + r.adults;
     r.total = r.young * PRICES.young + r.older * PRICES.older + r.adults * PRICES.adult;
     r.status = r.people === 0 ? 'empty' : r.people < PRICES.minClass ? 'small' : 'ok';
@@ -55,16 +55,23 @@
   // Időpontkérő levél
   var form = find('[data-letter]'), mail = find('[data-mail]'), sum = find('[data-sum]');
   var copyBlock = find('[data-copy-block]'), text = find('[data-letter-text]');
-  var emptySum = sum.textContent;
+  var copyStatus = find('[data-copy-status]'), emptySum = sum.textContent, waiting;
   function read() {
     var data = {};
     ['school', 'dates', 'young', 'older', 'adults'].forEach(function (name) { data[name] = form.elements[name].value; });
     return data;
   }
   function render() {
-    var data = read(), r = calc(data);
+    var data = read();
     mail.href = mailto(data);
     text.value = letter(data);
+    copyStatus.textContent = '';
+    // Az összeg a beírás végén frissül, hogy a képernyőolvasó ne minden számjegynél szólaljon meg.
+    clearTimeout(waiting);
+    waiting = setTimeout(showSum, 450);
+  }
+  function showSum() {
+    var r = calc(read());
     if (r.status === 'ok') {
       sum.textContent = '';
       var total = document.createElement('strong');
@@ -86,7 +93,7 @@
     navigator.clipboard.writeText(value).then(function () { status.textContent = 'Kimásolva, már csak be kell illeszteni.'; }, failed);
   }
   find('[data-copy]').addEventListener('click', function () {
-    copy(text.value, find('[data-copy-status]'), function () { text.hidden = false; text.focus(); text.select(); });
+    copy(text.value, copyStatus, function () { text.hidden = false; text.focus(); text.select(); });
   });
 
   // Szülői üzenet: telefonon a megosztás nyílik meg, máshol vágólapra kerül.
