@@ -2,7 +2,7 @@
 
 const {createHmac, timingSafeEqual, randomUUID} = require('node:crypto');
 const nodemailer = require('nodemailer');
-const {isNamePart, isPhone, isEmail, phoneError, MAX_GUESTS, guestsError} = require('../m2wellness/inquiry-fields.js');
+const {isNamePart, isPhone, isEmail, phoneError, MAX_GUESTS, guestsError, takenError, stayTaken} = require('../m2wellness/inquiry-fields.js');
 const {cleanAttribution} = require('../m2wellness/attribution.js');
 const MAILBOX = 'mullers106@gmail.com';
 const ORIGINS = new Set([
@@ -60,6 +60,7 @@ function validateInquiry(body, now) {
   const first = dateOf(today);
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 12, 0)).toISOString().slice(0, 10);
   if (!arrival || !departure || body.arrivalDate < today || body.departureDate > last || departure <= arrival) errors.dates = 'Válasszatok érvényes érkezési és távozási dátumot.';
+  else if (privateHouse && stayTaken(body.arrivalDate, body.departureDate)) errors.dates = takenError;
   if ((!privateHouse && body.source !== 'mullers2-mellow') || typeof body.requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.requestId)) errors.form = 'Nyissátok meg újra az adatlapot.';
   return {errors, values:{...values, guests:body.guests, arrivalDate:body.arrivalDate, departureDate:body.departureDate, requestId:body.requestId, attribution:cleanAttribution(body.attribution)}};
 }

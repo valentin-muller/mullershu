@@ -47,6 +47,11 @@ test('the house takes 42 guests at most and says what a larger group can do', ()
   assert.match(validateInquiry({...form, guests:43}, now).errors.guests, /legfeljebb 42 főt .*\+36 20 413 1146/);
   assert.match(validateInquiry({...form, guests:0}, now).errors.guests, /egész számmal/);
 });
+test('a booked stay is refused, the days around it stay open', () => {
+  const dates = (arrivalDate, departureDate) => validateInquiry({...form, arrivalDate, departureDate}, now).errors.dates;
+  for (const stay of [['2026-12-31', '2027-01-02'], ['2026-12-30', '2027-01-01'], ['2027-01-01', '2027-01-03'], ['2026-12-28', '2027-01-05']]) assert.match(dates(...stay), /már foglalt/);
+  for (const stay of [['2026-12-29', '2026-12-31'], ['2027-01-02', '2027-01-04']]) assert.equal(dates(...stay), undefined);
+});
 test('the endpoint accepts a tagged inquiry and hands the tag to the mail transport', async () => {
   let clock = now, mail;
   const handler = createHandler({env:{GMAIL_APP_PASSWORD:'abcdefghijklmnop'}, now:() => clock,
