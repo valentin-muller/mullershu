@@ -10,8 +10,9 @@ const day = days => new Date(Date.now() + days * 86400000).toISOString().slice(0
 const events = page => page.evaluate(() => (window.dataLayer || []).filter(entry => entry[0] === 'event').map(entry => ({name:entry[1], ...entry[2]})));
 const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-async function visit(browser, query = '', [width, height] = [390, 664]) {
+async function visit(browser, query = '', [width, height] = [390, 664], now) {
   const page = await browser.newPage({viewport:{width, height}, hasTouch:width < 1000, isMobile:width < 1000, locale:'hu-HU'});
+  if (now) await page.clock.setFixedTime(new Date(now));
   page.outside = [];
   page.failures = [];
   page.on('pageerror', error => page.failures.push(error.message));
@@ -104,6 +105,49 @@ async function check(engine, name) {
     assert.match(await page.locator('#idopont [name=guests]').evaluate(input => input.validationMessage), /legfeljebb 42 főt/);
     await fill(page, 42);
     assert.equal(await page.locator('#inquiry').evaluate(dialog => dialog.open), true);
+    await page.close();
+
+    // A booked stay cannot be picked in the calendar or typed in; the days around it stay open.
+    page = await visit(browser, '', [390, 664], '2026-12-28T10:00:00Z');
+    await page.locator('[data-consent-decline]').click();
+    const cell = key => page.locator(`#stay-dates [data-date="${key}"]`);
+    const date = name => page.locator(`#idopont [name=${name}]`);
+    const message = name => date(name).evaluate(input => input.validationMessage);
+    await page.locator('a[href="#idopont"]').last().evaluate(link => link.click());
+    await cell('2026-12-31').waitFor();
+    assert.equal(await cell('2026-12-31').isDisabled(), true);
+    assert.match(await cell('2026-12-31').getAttribute('aria-label'), /, foglalt$/);
+    await cell('2026-12-30').focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.date), '2027-01-02');
+    assert.equal(await cell('2027-01-01').isDisabled(), true);
+    if (process.env.SHOTS) await page.screenshot({path:`${process.env.SHOTS}/${name}-januar.png`});
+    await page.locator('#stay-dates [data-month="-1"]').click();
+    if (process.env.SHOTS) await page.screenshot({path:`${process.env.SHOTS}/${name}-december.png`});
+    await cell('2026-12-29').click();
+    assert.equal(await cell('2026-12-31').isDisabled(), false);
+    assert.equal(await page.locator('#stay-dates [data-month="1"]').isDisabled(), true);
+    await cell('2026-12-31').click();
+    assert.equal(await date('departureDate').inputValue(), '2026-12-31');
+    assert.equal(await message('departureDate'), '');
+    await date('departureDate').fill('2027-01-03');
+    assert.match(await message('departureDate'), /már foglalt/);
+    await date('arrivalDate').fill('2027-01-01');
+    assert.match(await message('arrivalDate'), /már foglalt/);
+    await date('arrivalDate').fill('2027-01-02');
+    await date('departureDate').fill('2027-01-04');
+    await date('guests').fill('11');
+    await page.locator('#idopont button').click();
+    assert.equal(await page.locator('#inquiry').evaluate(dialog => dialog.open), true);
+    assert.deepEqual(page.failures, []);
+    await page.close();
+
+    // On the booked days themselves the calendar opens on the first free day.
+    page = await visit(browser, '', [390, 664], '2026-12-31T10:00:00Z');
+    await page.locator('[data-consent-decline]').click();
+    await page.locator('a[href="#idopont"]').last().evaluate(link => link.click());
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.date), '2027-01-02');
+    assert.deepEqual(page.failures, []);
     await page.close();
 
     // The open banner covers neither the heading, the date form nor the floating button.

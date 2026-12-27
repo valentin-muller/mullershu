@@ -36,16 +36,26 @@
   const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 12, 0));
   const day = 86400000;
   function dateKey(ms) { return new Date(ms).toISOString().slice(0, 10); }
-  arrival.min = today;
+  const latestDeparture = dateKey(last);
+  let firstArrival = today;
+  while (fields.takenNight(firstArrival)) firstArrival = dateKey(Date.parse(firstArrival + 'T00:00:00Z') + day);
+  arrival.min = firstArrival;
   arrival.max = dateKey(+last - day);
-  departure.max = dateKey(last);
+  function checkDeparture() {
+    const taken = arrival.validity.valid && departure.value && fields.stayTaken(arrival.value, departure.value);
+    departure.setCustomValidity(taken ? fields.takenError : '');
+  }
   function updateDeparture() {
-    const earliestArrival = arrival.validity.valid ? arrival.value : today;
+    arrival.setCustomValidity(fields.takenNight(arrival.value) ? fields.takenError : '');
+    const earliestArrival = arrival.validity.valid ? arrival.value : firstArrival;
     departure.min = dateKey(Date.parse(earliestArrival + 'T00:00:00Z') + day);
+    departure.max = (arrival.validity.valid && fields.nextTaken(arrival.value)) || latestDeparture;
     if (departure.value && departure.value < departure.min) departure.value = '';
+    checkDeparture();
   }
   updateDeparture();
   arrival.addEventListener('input', updateDeparture);
+  departure.addEventListener('input', checkDeparture);
   guests.addEventListener('input', () => {
     guests.setCustomValidity(guests.validity.rangeOverflow ? fields.guestsError : '');
   });

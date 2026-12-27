@@ -654,6 +654,7 @@
 .stay-date-week { margin-block: 6px 3px; color: #5f574b; font-size: .8125rem; }
 .stay-date-days button { padding: 0; }
 #stay-dates button:disabled { opacity: .42; }
+.stay-date-days .taken { text-decoration: line-through; }
 #stay-dates button[aria-pressed="true"]:not(:disabled) { color: white; background: var(--forest); }
 @media (hover: hover) {
   #stay-dates button:not(:disabled):not([aria-pressed="true"]):hover { background: var(--paper-deep); }
