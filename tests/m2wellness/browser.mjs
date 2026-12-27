@@ -126,6 +126,7 @@ async function check(engine, name) {
     if (process.env.SHOTS) await page.screenshot({path:`${process.env.SHOTS}/${name}-december.png`});
     await cell('2026-12-29').click();
     assert.equal(await cell('2026-12-31').isDisabled(), false);
+    assert.doesNotMatch(await cell('2026-12-31').getAttribute('aria-label'), /foglalt/);
     assert.equal(await page.locator('#stay-dates [data-month="1"]').isDisabled(), true);
     await cell('2026-12-31').click();
     assert.equal(await date('departureDate').inputValue(), '2026-12-31');

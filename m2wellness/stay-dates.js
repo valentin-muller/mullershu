@@ -64,7 +64,7 @@
       cell.textContent = date.getUTCDate();
       cell.disabled = key < field.min || key > field.max || blocked(key);
       cell.tabIndex = -1;
-      const taken = takenNight(key);
+      const taken = cell.disabled && takenNight(key);
       cell.classList.toggle('taken', taken);
       cell.setAttribute('aria-label', fullDate.format(date) + (taken ? ', foglalt' : ''));
       cell.setAttribute('aria-pressed', String(key === field.value));
