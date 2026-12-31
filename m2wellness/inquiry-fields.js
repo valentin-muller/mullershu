@@ -25,7 +25,18 @@
       /^(?:[a-z]{2,63}|xn--[a-z\d-]+)$/i.test(labels[labels.length - 1]);
   }
 
-  const fields = {isNamePart, isPhone, isEmail, phoneError};
+  const MAX_GUESTS = 42;
+  const guestsError = `A házban legfeljebb ${MAX_GUESTS} főt tudunk elszállásolni. Ha ennél is többen lennétek, hívjatok minket: +36 20 413 1146.`;
+
+  // Stays that are already booked for the whole house: [arrival, departure). The departure day is free again.
+  const TAKEN = [['2026-12-31', '2027-01-02']];
+  const takenError = 'Erre az időpontra a ház már foglalt. Válassz másik időpontot.';
+  const takenNight = key => TAKEN.some(([from, to]) => from <= key && key < to);
+  const stayTaken = (arrival, departure) => TAKEN.some(([from, to]) => arrival < to && departure > from);
+  // The next booked stay limits how long guests arriving on this day can stay.
+  const nextTaken = arrival => TAKEN.map(([from]) => from).filter(from => from > arrival).sort()[0];
+
+  const fields = {isNamePart, isPhone, isEmail, phoneError, MAX_GUESTS, guestsError, takenError, takenNight, stayTaken, nextTaken};
   if (typeof module !== 'undefined' && module.exports) module.exports = fields;
   else window.MullersInquiryFields = fields;
 }());

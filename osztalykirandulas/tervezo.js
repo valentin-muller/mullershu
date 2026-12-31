@@ -15,7 +15,7 @@
       o14: { hagyomanyos: 1999, svedasztalos: 2999 }
     },
     meal: { u14: 2499, o14: 2999 },          // ebéd és vacsora, a kísérőknek is ugyanennyi
-    pizza: { u14: 4999, o14: 6990, adult: 6990 },
+    pizza: { u14: 4999, o14: 6999, adult: 6999 },
     deposit: 30000,
     minClass: 15
   };

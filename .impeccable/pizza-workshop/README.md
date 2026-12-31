@@ -1,4 +1,16 @@
-# Pizza workshop — campaign alignment, 2026-10-13
+# Pizza workshop
+
+## 2026-12-23, second round: a general page
+
+Owner: people outside our houses should find it too, so it should be about the pizza workshop and not only classes; do not push the message for parents; ask in the request whether they stay with us. The same day he set the outside prices, the indoor option for rain and the gluten-free dough with its warning. Same look, new wording, one form. Current rules: [DESIGN.md](DESIGN.md). This supersedes the class-only wording, the struck-through 8 990 Ft and the separate parents' section below.
+
+## 2026-12-23: email look merged into the page
+
+Owner: the campaign email was visually better than the page; merge the two, make the page more convincing, put a conversion button at the bottom, new ideas welcome. Two independent reviews (Opus 5.6, Astra 6.3) and the decisions are in `~/Operations/streams/marketing/pizza-workshop-2026-12-23/README.md`. Current design: [DESIGN.md](DESIGN.md).
+
+Superseded from October: the text-free hero, the "individual price" line for under 14 (4 999 Ft/person is published on /osztalykirandulas/) and the missing lodging link. One quiet link to /osztalykirandulas/ now closes the request section, because teachers deciding on a trip also land here. VERIFICATION.md and `review/` describe the October version.
+
+## 2026-10-13: campaign alignment
 
 Scope: only /blog/pizza-workshop/, a refinement of the existing warm photographic article using the owner's final email as the visual and commercial reference. Visitor mode: Persuade/Read. Audience: teachers arranging a school trip. Action: inquire by email; no booking is created by the website.
 

@@ -6,6 +6,9 @@
   if (typeof dialog.showModal !== 'function') return;
 
   const {arrivalDate, departureDate, guests} = picker.elements;
+  const {takenNight} = window.MullersInquiryFields;
+  // A stay may end on the day the next one starts, so only arrivals are blocked day by day.
+  const blocked = key => field === arrivalDate && takenNight(key);
   const heading = dialog.querySelector('h2');
   const modes = [...dialog.querySelectorAll('[data-field]')];
   const prev = dialog.querySelector('[data-month="-1"]');
@@ -59,9 +62,11 @@
       cell.type = 'button';
       cell.dataset.date = key;
       cell.textContent = date.getUTCDate();
-      cell.disabled = key < field.min || key > field.max;
+      cell.disabled = key < field.min || key > field.max || blocked(key);
       cell.tabIndex = -1;
-      cell.setAttribute('aria-label', fullDate.format(date));
+      const taken = cell.disabled && takenNight(key);
+      cell.classList.toggle('taken', taken);
+      cell.setAttribute('aria-label', fullDate.format(date) + (taken ? ', foglalt' : ''));
       cell.setAttribute('aria-pressed', String(key === field.value));
       if (!cell.disabled) {
         firstAvailable ||= cell;
@@ -69,7 +74,7 @@
       }
       cells.append(cell);
     }
-    active ||= firstAvailable;
+    active ||= firstAvailable || cells.querySelector('button');
     active.tabIndex = 0;
     days.replaceChildren(cells);
     return active;
@@ -121,7 +126,8 @@
     const delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[event.key];
     if (!delta || !event.target.dataset.date) return;
     event.preventDefault();
-    const key = dateKey(new Date(+dateOf(event.target.dataset.date) + delta * dayMs));
+    let key = dateKey(new Date(+dateOf(event.target.dataset.date) + delta * dayMs));
+    while (blocked(key)) key = dateKey(new Date(+dateOf(key) + Math.sign(delta) * dayMs));
     if (key < field.min || key > field.max) return;
     month = monthOf(key);
     render(key).focus({preventScroll:true});

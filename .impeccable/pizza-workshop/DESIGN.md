@@ -1,13 +1,25 @@
 # Pizza workshop — route design
 
-This record applies only to /blog/pizza-workshop/. It preserves the final email's visual world and does not replace the website or wellness design system.
+Applies only to /blog/pizza-workshop/. Since 2026-12-23 the page carries the final campaign email's own elements, because the owner found the email visually stronger than the first page.
 
-Tokens (pizza-workshop.css): paper #f5f1e8, ink #1f1a14, terracotta #a34124, secondary ink #68584b, rule #cbbba9, warm step surface #ebe0d1. The dark summary uses paper text and #f0bb99 price emphasis. Headlines use the existing Georgia/Times serif family; body and controls use Arial/Helvetica. No new network fonts.
+**Tokens** (pizza-workshop.css): paper #f5f1e8, ink #1f1a14, terracotta #a34124 (buttons, prices, links), orange #c96226 (only the large bold third headline line; 3.5:1), secondary ink #68584b, rule #cbbba9, warm surface #ebe0d1. Dark price band: paper text, #f0bb99 prices. Georgia bold headings and buttons, Arial body. No network fonts.
 
-Desktop content width: 1100 px including 48 px gutters. Hero pairs the offer with a portrait pizza illustration. Existing photographs keep their natural ratios. Step order is explicit and linear, with alternating image positions on desktop and copy then photo on mobile. Main desktop title is fluid 42–58 px; mobile title is 40 px (36 below 374 px), accent line 27 px (24 on smaller phones). Standard body: 16–17 px, line height 1.7. Primary links: terracotta rectangle, white 16 px label, minimum 54 px height, visible focus.
+**Signature elements, from the email**
+- Handwritten notes 1–2–3 and arrows on the illustration: `assets/note-N.svg`, `arrow-N.svg`, vectorised from the email art. The same notes are the headings of the three photo steps, so the drawing is the map and the photos are the proof.
+- Ink drawings under the hero (clock, pizza, drink) instead of a ruled text row, and three arrows fanning out from the centred "Kinek való?" to the three groups; on phones the same three arrows stay in one row above the stacked groups. Source `source/rajzok.png` (image model, matched to the email notes), vectorised by `python3 source/rajzok.py`.
+- Torn-paper price tag: `assets/paper.webp` without lettering; prices are HTML text. The parents' message uses the same paper through `border-image`.
+- Illustration at full column width on phones.
 
-Below 680 px the title spans both hero columns and the illustration shares a row with the price. Article sections stack. Mobile gutters are at least 20 px and respect safe areas. The CTA is full width. The section pricing is reiterated before the final inquiry. Smaller text is limited to supplementary labels and conditions.
+**Audience:** any group. School classes come first in every list, because our school letters link here; then companies, families and friends.
 
-Images: optimized responsive WebPs with width descriptors and reserved intrinsic dimensions; hero art loads eagerly with high priority, real photos load lazily. Original JPEGs remain as sources/fallbacks and the social share photograph remains original. All shipping images carry origin/prompt metadata.
+**Order:** offer and first button → large real photo → who it is for → three steps → what is included and the price → practical questions (centred heading, two columns) → request for a date. The first button and the phone bar lead to `#idopont`; the last button opens the prepared letter.
 
-Behavior: semantic headings and ordered steps, skip link, ordinary anchor navigation, mailto inquiry with relevant template fields, focus and hover states. No page-local JavaScript or animation. Existing consent assets load unchanged. Reduced motion disables smooth scrolling.
+**Prices** (owner, 2026-12-23, second round: every price ends in 999): staying with us 6 999, under 14 4 999. The price tag and the dark band show only these two, with one tiny line saying they are for guests staying with us. Outside groups 8 999, outside classes 7 999, their under-14 students 5 999: these appear only in the answer to "Külsősként is jöhetünk?" and in the form's own calculation. No struck-through price. No minimum group size is published.
+
+**Phone bar:** below 680 px, only between the first button and `#idopont`; never over the request or the footer.
+
+**Behaviour** (pizza-workshop.js): the first two answers (group, staying with us or not) choose the price, the visible fields, the letter and its subject, so an outside group is recognisable in the inbox. Counts in a field that disappears move to the common field. The parents' message shows only for a class, folded, below the form. Nothing is sent or stored. Without JavaScript the empty letter asks the same questions; phone and email work. Prices for guests must match `osztalykirandulas/tervezo.js`; `npm run test:pizza-workshop` checks this, the visible prices and the structured data.
+
+**Address:** magázás, plural, as in our school emails. **Photos** are real, show adults and are not described as a school class. Lodging prices stay off the page; they change by date.
+
+**Assets:** `python3 source/email-look.py`, then `node source/optimize.cjs`.

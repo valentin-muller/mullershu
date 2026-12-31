@@ -38,6 +38,7 @@ if ('IntersectionObserver' in window) {
     const drop = dateOfferMeasured && !arrivingBelowOffer && !dateOfferPassed && passed && mobile.matches;
     if (passed) arrivingBelowOffer = false;
     dateOfferPassed = passed;
+    document.body.classList.toggle('date-form-passed', passed);
     dateOfferMeasured = true;
     updateOfferDock(drop);
   }
@@ -53,7 +54,7 @@ if ('IntersectionObserver' in window) {
   updateOfferDock();
   // A fast jump can move the inline button from below to above the viewport without intersecting it.
   window.addEventListener('scroll', () => {
-    if (mobile.matches && !scrollFrame) {
+    if (!scrollFrame) {
       scrollFrame = requestAnimationFrame(() => {
         scrollFrame = 0;
         measureDateOffer();

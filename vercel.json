@@ -2,7 +2,19 @@
   "functions": {
     "api/mellow-inquiry.js": {"maxDuration": 30}
   },
+  "headers": [
+    {"source": "/images/opt/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000"}]},
+    {"source": "/assets/blog/(.*)\\.html", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}
+  ],
   "redirects": [
+    {"source": "/mullers1", "destination": "/mullers1/", "permanent": true},
+    {"source": "/mullers2", "destination": "/mullers2/", "permanent": true},
+    {"source": "/mullers3", "destination": "/mullers3/", "permanent": true},
+    {"source": "/blog", "destination": "/blog/", "permanent": true},
+    {"source": "/blog/osztalykirandulas", "destination": "/blog/osztalykirandulas/", "permanent": true},
+    {"source": "/blog/programajanlo", "destination": "/blog/programajanlo/", "permanent": true},
+    {"source": "/blog/pizza-workshop", "destination": "/blog/pizza-workshop/", "permanent": true},
+    {"source": "/blog/visszatero-iskola-ajanlat", "destination": "/blog/visszatero-iskola-ajanlat/", "permanent": true},
     {"source": "/mullers2/valtozat", "destination": "/mullers2/", "permanent": false},
     {"source": "/mullers2/valtozat/", "destination": "/mullers2/", "permanent": false},
     {"source": "/mullers2/valtozat/index.html", "destination": "/mullers2/", "permanent": false},
